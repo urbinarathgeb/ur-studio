@@ -2,57 +2,57 @@
 @import '@fontsource-variable/parkinsans/wght.css';
 @import '@fontsource/space-mono/latin-400-italic.css';
 
-/* Shantell Sans fijada en INFM 25, BNCE 0, wght 340 (ver CLAUDE.md, Fuentes). */
+/* Shantell Sans fijada en INFM 25, BNCE 0, wght 340 (ver DESIGN.md, Tipografía). */
 @font-face {
-  font-family: 'Shantell Nota';
+  font-family: 'Shantell Note';
   font-style: italic;
   font-weight: 340;
   font-display: swap;
-  src: url('/fonts/shantell-sans-nota.woff2') format('woff2');
+  src: url('/fonts/shantell-sans-note.woff2') format('woff2');
 }
 
 @theme {
-  /* Base: Figma ur-studio_marca */
-  --color-papel: #fafaf8;
-  --color-tinta: #1c1a18;
-  --color-grafito: #3a3a3a;
+  /* Base: papel, tinta y grafito */
+  --color-paper: #fafaf8;
+  --color-ink: #1c1a18;
+  --color-graphite: #3a3a3a;
 
   /* Lima: solo el logo */
-  --color-lima: #c6f432;
-  --color-lima-sombra: #9dc41a;
+  --color-lime: #c6f432;
+  --color-lime-shade: #9dc41a;
 
   /* Estuche: un color por servicio, siempre el mismo */
-  --color-azul: #6fd0f5;
-  --color-azul-sombra: #3baedb;
-  --color-amarillo: #ffe53b;
-  --color-amarillo-sombra: #d9bf1f;
-  --color-naranjo: #ff9a3c;
-  --color-naranjo-sombra: #d97a22;
-  --color-rosado: #ff7eb6;
-  --color-rosado-sombra: #d95f94;
+  --color-blue: #6fd0f5;
+  --color-blue-shade: #3baedb;
+  --color-yellow: #ffe53b;
+  --color-yellow-shade: #f2b705;
+  --color-orange: #ff9a3c;
+  --color-orange-shade: #e8590c;
+  --color-pink: #ff7eb6;
+  --color-pink-shade: #e6307a;
 
   /* Tu color: lo define el estuche; azul por defecto */
-  --color-acc: var(--acc);
-  --color-acc-sombra: var(--acc-sombra);
+  --color-accent: var(--accent);
+  --color-accent-shade: var(--accent-shade);
 
   --font-sans: 'Parkinsans Variable', system-ui, sans-serif;
-  --font-nota: 'Shantell Nota', 'Comic Sans MS', cursive;
+  --font-note: 'Shantell Note', 'Comic Sans MS', cursive;
   --font-mono: 'Space Mono', ui-monospace, monospace;
 }
 
 :root {
-  --acc: var(--color-azul);
-  --acc-sombra: var(--color-azul-sombra);
+  --accent: var(--color-blue);
+  --accent-shade: var(--color-blue-shade);
 }
 
 html {
-  background: var(--color-papel);
-  color: var(--color-tinta);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-tinta);
+  outline: 3px solid var(--color-ink);
   outline-offset: 3px;
 }
 
