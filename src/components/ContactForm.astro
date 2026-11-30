@@ -1,0 +1,122 @@
+---
+// Formulario de contacto (Web3Forms). Sin JavaScript se envía como formulario normal;
+// con JavaScript se envía sin salir de la página y el resultado se anuncia en la misma línea.
+// Antispam: honeypot (botcheck), sin captcha.
+import Button from './Button.astro';
+import { contactForm as f } from '../data/home';
+
+const field =
+  'block w-full min-h-12 rounded-none border-2 border-ink bg-paper p-3 text-lg leading-[1.6] font-light text-ink';
+const label = 'text-[15px] leading-[1.5]';
+---
+
+<form
+  action={f.endpoint}
+  method="POST"
+  class="flex w-full max-w-[560px] flex-col gap-4"
+  data-contact-form
+>
+  <input type="hidden" name="access_key" value={f.accessKey} />
+  <input type="hidden" name="subject" value={f.subject} />
+  <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+
+  <div class="flex flex-col gap-1.5">
+    <label for="contact-name" class={label}>
+      {f.fields.name}
+    </label>
+    <input id="contact-name" name="name" type="text" autocomplete="name" required class={field} />
+  </div>
+  <div class="flex flex-col gap-1.5">
+    <label for="contact-reach" class={label}>
+      {f.fields.contact}
+    </label>
+    <input
+      id="contact-reach"
+      name="contact"
+      type="text"
+      autocomplete="email"
+      required
+      class={field}
+    />
+  </div>
+  <div class="flex flex-col gap-1.5">
+    <label for="contact-need" class={label}>
+      {f.fields.need}
+    </label>
+    <select id="contact-need" name="need" class={`${field} select`} data-need>
+      {f.needOptions.map((option) => (
+        <option value={option}>{option}</option>
+      ))}
+    </select>
+  </div>
+  <div class="flex flex-col gap-1.5">
+    <label for="contact-message" class={label}>
+      {f.fields.message}
+    </label>
+    <textarea id="contact-message" name="message" rows="4" class={field}></textarea>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+    <Button variant="secondary" type="submit" data-submit>
+      {f.submit}
+    </Button>
+    <p class="text-base leading-[1.6]" role="status" aria-live="polite" data-form-status></p>
+  </div>
+</form>
+
+<style>
+  /* Flecha propia: el select nativo trae sombras y degradados según el sistema. */
+  .select {
+    appearance: none;
+    padding-right: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231C1A18' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+  }
+</style>
+
+<script>
+  import { contactForm, needByService } from '../data/home';
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const status = form?.querySelector<HTMLElement>('[data-form-status]');
+  const submit = form?.querySelector<HTMLButtonElement>('[data-submit]');
+  const need = form?.querySelector<HTMLSelectElement>('[data-need]');
+
+  // ¿Qué necesitas? parte con el servicio elegido en el estuche, mientras no lo cambies.
+  if (need) {
+    let touched = false;
+    need.addEventListener('change', () => (touched = true));
+    const select = (id?: string) => {
+      const option = id ? needByService[id] : undefined;
+      if (option && !touched) need.value = option;
+    };
+    const current = () =>
+      document.querySelector<HTMLInputElement>('[data-pencil-case] input:checked')?.value;
+    select(current());
+    document.addEventListener('ur:service', () => select(current()));
+  }
+
+  if (form && status && submit) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submit.disabled = true;
+      status.textContent = contactForm.sending;
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+        const result = (await response.json()) as { success?: boolean };
+        if (!response.ok || !result.success) throw new Error('send failed');
+        form.reset();
+        status.textContent = contactForm.success;
+      } catch {
+        status.textContent = contactForm.error;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+</script>

@@ -183,3 +183,104 @@ export const processSection = {
     },
   ] satisfies ProcessStep[],
 };
+
+export const studioSection = {
+  title: 'El estudio',
+  photoAlt: '[Foto de Javier]',
+  intro: 'Soy Javier Urbina Rathgeb, diseñador y desarrollador web, desde Santiago.',
+  /** "you are" va marcado en el componente como inglés. */
+  nameBefore: 'UR son mis apellidos. En inglés suena a',
+  nameEnglish: 'you are',
+  nameAfter: ': tú. Las dos cosas, en dos letras.',
+  promise:
+    'Trabajas directo con quien diseña y construye tu sitio, de principio a fin. Sin intermediarios y sin letra chica. Uso IA para avanzar más rápido; las decisiones las tomo yo.',
+};
+
+export interface Question {
+  question: string;
+  answer: string;
+}
+
+export const faqSection = {
+  title: 'Lo que todos preguntan',
+  items: [
+    {
+      question: '¿Cuánto cuesta?',
+      answer:
+        'Depende de cuántas secciones necesitas y si quieres administrarlo tú. Los precios parten en $300.000. Cuéntame tu proyecto y te envío una cotización exacta en 24 horas, sin compromiso.',
+    },
+    {
+      question: '¿Cuánto demora?',
+      answer:
+        'La mayoría de los sitios están listos en 2 a 3 semanas desde que aprobamos la propuesta.',
+    },
+    {
+      question: '¿Puedo editarlo yo?',
+      answer:
+        'Sí. Con un sitio autoadministrable cambias textos, fotos y servicios desde un panel simple, y te enseño a usarlo.',
+    },
+    {
+      question: '¿De quién es el sitio?',
+      answer: 'Tuyo. El dominio y el hosting quedan a tu nombre.',
+    },
+    {
+      question: '¿Qué necesito tener listo?',
+      answer:
+        'Tu logo, los textos básicos de tu negocio y algunas fotos. Si te falta algo, te ayudo a resolverlo.',
+    },
+    {
+      question: '¿Qué pasa después del lanzamiento?',
+      answer:
+        'Tienes 30 días de ajustes incluidos. Después eliges: cambios sueltos cuando los necesites o un plan mensual. Sin amarras.',
+    },
+  ] satisfies Question[],
+};
+
+export const closingSection = {
+  title: '¿El siguiente eres tú?',
+  /** La frase en español pegada a la firma; también es la etiqueta del campo. */
+  help: 'Escribe cómo quieres que esté tu negocio y te armo el mensaje.',
+  previewLabel: 'Así llega a mi WhatsApp',
+  button: 'Enviar por WhatsApp',
+  alternative:
+    '¿Prefieres escribir con calma? Usa el formulario. Respondo en el día, de lunes a viernes.',
+};
+
+/** La palabra va sola y citada, para no mezclar idiomas dentro de la frase. */
+export const wordMessage = (word: string) =>
+  `Hola Javier, vengo de tu sitio. Mi palabra: “${word}”. ¿Conversamos?`;
+
+// [Clave de acceso de Web3Forms pendiente. Es pública por diseño.]
+export const contactForm = {
+  endpoint: 'https://api.web3forms.com/submit',
+  accessKey: '[WEB3FORMS_ACCESS_KEY]',
+  subject: 'Nuevo mensaje desde urstudio',
+  fields: {
+    name: 'Nombre',
+    contact: 'Correo o WhatsApp',
+    need: '¿Qué necesitas?',
+    message: 'Cuéntame un poco',
+  },
+  needOptions: ['Sitio nuevo', 'Rediseño', 'Autoadministrable', 'A medida', 'Otro'],
+  submit: 'Enviar mensaje',
+  sending: 'Enviando…',
+  success: 'Listo, recibí tu mensaje. Te respondo en el día.',
+  error: 'No se pudo enviar. Inténtalo de nuevo o escríbeme por WhatsApp.',
+};
+
+export const footer = {
+  credit: 'UR studio, por Javier Urbina Rathgeb. Santiago, Chile.',
+  links: '[Correo y redes]',
+  agencies: '¿Eres agencia? También trabajo como proveedor.',
+  agenciesLink: 'Escríbeme.',
+};
+
+export const mobileBar = 'Escríbeme por WhatsApp';
+
+/** Qué opción del formulario corresponde a cada servicio del estuche. */
+export const needByService: Record<string, string> = {
+  'new-sites': 'Sitio nuevo',
+  redesigns: 'Rediseño',
+  'self-managed': 'Autoadministrable',
+  custom: 'A medida',
+};

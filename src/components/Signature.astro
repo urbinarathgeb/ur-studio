@@ -2,6 +2,7 @@
 // Firma "you are ___": "you are" en Parkinsans con la u y la r en contorno de tiralínea,
 // la palabra en Shantell sobre el destacador y el cursor "_".
 // La palabra va siempre con su frase en español pegada (la pone quien usa la firma).
+// El slot `word` reemplaza la palabra (el cierre pone ahí un campo para escribirla).
 import Highlighter from './Highlighter.astro';
 import type { AccentColor } from '../data/home';
 
@@ -32,9 +33,13 @@ const {
   <span class="inline-flex items-baseline gap-[0.18em]">
     <span class="word relative isolate inline-block px-[0.2em]">
       <Highlighter color={color} class="highlighter -z-10" />
-      <span class="font-note italic" data-word>
-        {word}
-      </span>
+      {Astro.slots.has('word') ? (
+        <slot name="word" />
+      ) : (
+        <span class="font-note italic" data-word>
+          {word}
+        </span>
+      )}
     </span>
     <span class="font-normal" aria-hidden="true">
       _

@@ -1,0 +1,37 @@
+---
+// Barra fija en móvil: WhatsApp siempre a mano. Se esconde cuando el cierre está en pantalla,
+// porque ahí ya está el botón. Sigue el mensaje del estuche (data-whatsapp).
+import Button from './Button.astro';
+import { mobileBar, services, serviceMessage, whatsappUrl } from '../data/home';
+
+const first = services[0];
+---
+
+<div
+  class="fixed inset-x-0 bottom-0 z-20 border-t-[1.5px] border-ink bg-paper px-4 py-3 transition-transform duration-200 md:hidden motion-reduce:transition-none"
+  data-mobile-bar
+>
+  <Button
+    variant="accent"
+    href={whatsappUrl(serviceMessage(first?.name ?? ''))}
+    class="w-full"
+    target="_blank"
+    rel="noopener"
+    data-whatsapp
+  >
+    {mobileBar}
+    <span class="sr-only"> (se abre en otra pestaña)</span>
+  </Button>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-mobile-bar]');
+  const contact = document.getElementById('contact');
+  if (bar && contact && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      const hidden = entry?.isIntersecting ?? false;
+      bar.style.transform = hidden ? 'translateY(110%)' : '';
+      bar.inert = hidden;
+    }).observe(contact);
+  }
+</script>

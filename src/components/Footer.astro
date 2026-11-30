@@ -1,0 +1,17 @@
+---
+// Footer: quién está detrás, los contactos y la línea para agencias.
+import { footer } from '../data/home';
+---
+
+<footer class="mx-auto max-w-[1440px] border-t-[1.5px] border-ink px-4 pt-10 pb-28 md:px-10 md:pb-10 lg:px-24">
+  <div class="flex flex-col gap-2 text-[15px] leading-[1.5]">
+    <p>{footer.credit}</p>
+    <p class="text-graphite">{footer.links}</p>
+    <p class="mt-2 text-lg">
+      {footer.agencies}
+      <a href="#contact" class="underline underline-offset-4 hover:no-underline">
+        {footer.agenciesLink}
+      </a>
+    </p>
+  </div>
+</footer>

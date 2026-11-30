@@ -1,0 +1,78 @@
+---
+// El estudio: la foto de Javier y el UR gigante desfasado como el logo (la R sube y gira).
+// La U es contorno sobre papel; la R se rellena con tu color.
+import { studioSection as s } from '../data/home';
+---
+
+<section
+  id="studio"
+  class="mx-auto flex max-w-[1440px] scroll-mt-4 flex-col gap-10 px-4 py-12 md:px-10 md:py-[72px] lg:flex-row lg:items-start lg:gap-20 lg:px-24 lg:py-24"
+  aria-labelledby="studio-title"
+>
+  <div
+    class="flex aspect-[460/560] w-full max-w-[460px] items-center justify-center rounded border-[1.5px] border-dashed border-graphite p-4 text-center text-[15px] text-graphite lg:w-[460px] lg:shrink-0"
+    role="img"
+    aria-label={s.photoAlt}
+  >
+    {s.photoAlt}
+  </div>
+
+  <div class="flex min-w-0 flex-1 flex-col gap-5">
+    <p class="big-ur" aria-hidden="true">
+      <span class="u">U</span>
+      <span class="r">R</span>
+    </p>
+    <h2
+      id="studio-title"
+      class="text-[34px] leading-[1.05] font-semibold tracking-[-0.02em] md:text-[44px] lg:text-[56px]"
+    >
+      {s.title}
+    </h2>
+    <div class="flex max-w-[708px] flex-col gap-5 text-lg leading-[1.6] font-light md:text-xl lg:text-[23px]">
+      <p>{s.intro}</p>
+      <p>
+        {/* Un solo bloque para que el formateador no meta un espacio antes de los dos puntos. */}
+        {[`${s.nameBefore} `, <em lang="en">{s.nameEnglish}</em>, s.nameAfter]}
+      </p>
+      <p>{s.promise}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .big-ur {
+    display: flex;
+    align-items: flex-end;
+    font-size: 180px;
+    font-weight: 700;
+    line-height: 0.8;
+    -webkit-text-stroke: 2.5px var(--color-ink);
+    paint-order: stroke fill;
+  }
+  .u {
+    color: var(--color-paper);
+  }
+  /* Mismo desfase del logo: la R sube, gira y se apoya en la U. */
+  .r {
+    margin-left: -0.04em;
+    color: var(--color-accent);
+    transform: translateY(-0.07em) rotate(3deg);
+  }
+  @media (min-width: 768px) {
+    .big-ur {
+      font-size: 240px;
+      -webkit-text-stroke-width: 3px;
+    }
+  }
+  /* Con la foto al lado, el UR a 300 px solo cabe desde 1280. */
+  @media (min-width: 1024px) {
+    .big-ur {
+      font-size: 200px;
+    }
+  }
+  @media (min-width: 1280px) {
+    .big-ur {
+      font-size: 300px;
+    }
+  }
+</style>
