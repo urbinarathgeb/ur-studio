@@ -43,11 +43,15 @@ Shantell se sirve como instancia fija (INFM 25, BNCE 0, wght 340) en `public/fon
 
 - **Logo** (`Logo.astro`): exportado del Figma de marca, no se redibuja. Siempre lima. El cursor "\_" nunca se separa de "UR".
 - **Firma** (`Signature.astro`): "you are" con la u y la r en contorno de tiralínea (desde ~40 px), la palabra en Shantell sobre el destacador y el cursor "\_". Siempre con una frase en español pegada, sin nada entre la firma y su frase. En escritorio, en dos líneas.
-- **Destacador** (`Highlighter.astro`): dos pasadas biseladas que se superponen, con la forma propia de cada color (`src/data/highlighter.ts`). Solo en el logo, la firma y el estuche.
+- **Destacador** (`Highlighter.astro`): dos pasadas biseladas que se superponen, con la forma propia de cada color (`src/data/highlighter.ts`). Solo en el logo, la firma, el estuche y el UR de El estudio.
 - **Estuche** (`PencilCase.astro`): los cuatro servicios como plumas. Es un recurso, no navegación. Radios nativos (clic, toque, flechas del teclado). Elegir una cambia tu color, la palabra de la firma, los textos del hero y el mensaje de WhatsApp, y se guarda en `sessionStorage`. Escritorio: columna junto al texto; tablet: bajo el texto; móvil: apiladas, todas a la vista. La elegida sale hacia la izquierda.
 - **Botón** (`Button.astro`): `primary` (tinta), `secondary` (contorno) y `accent` (tu color). Las acciones principales van en `accent`.
+- **Foto de Javier** (`src/assets/javier.jpg`): solo en el cierre, en círculo con contorno junto al mensaje de WhatsApp: es a quien le escribes. No va como retrato decorativo en otras secciones.
 - **Notas al margen**: grafito y Shantell, cada una con su inclinación. Representan revisión y criterio.
 - **Proceso** (`Process.astro`): bloques compactos, número grande alternando de lado. El número se llena con tu color al llegar; en los pasos 2 y 5, la revisión en grafito tacha la promesa genérica y firma la propia. Desde 1100 px los bloques se encajan en zigzag; antes, sin encaje. Si varios pasos entran juntos a la pantalla, se completan de a uno y en orden.
+- **El estudio** (`Studio.astro`): el UR en contorno sobre las dos pasadas del destacador en tu color, con el desfase del logo; conecta con la firma (UR es "you are"). No es el logo: sin cursor, sin "studio", sin brillo. Sin foto.
+- **Cierre** (`Closing.astro`): la firma con un campo en lugar de la palabra; arma el mensaje de WhatsApp. La foto de Javier va junto al mensaje, como en un chat. El cursor parpadea mientras el cierre está en pantalla (único movimiento continuo; quieto con movimiento reducido).
+- **Preguntas y formulario** (`Faq.astro`, `ContactForm.astro`): lado a lado desde 1100 px; primero las dudas, después escribir con calma.
 
 ## Evitar
 
