@@ -1,12 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import Logo from '../components/Logo.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
 ---
 
 <Base>
-  <main class="mx-auto max-w-5xl px-4 py-16">
-    <Logo class="h-auto w-48" />
-    <p class="mt-10 text-lg">[Home en construcción: se arma sección por sección desde Figma.]</p>
-    <p class="mt-4 font-nota text-xl text-grafito italic">prueba de la nota en grafito</p>
+  <Header />
+  <main>
+    <Hero />
+    <p class="mx-auto max-w-[1440px] px-4 py-16 text-graphite md:px-10 lg:px-24">
+      [Siguientes secciones en construcción.]
+    </p>
   </main>
 </Base>

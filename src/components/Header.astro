@@ -1,0 +1,25 @@
+---
+import Logo from './Logo.astro';
+import Button from './Button.astro';
+import { nav } from '../data/home';
+---
+
+<header class="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 md:gap-8 md:px-10 lg:px-24 lg:py-[18px]">
+  <a href="/" aria-label="UR studio, inicio" class="shrink-0">
+    <Logo class="h-auto w-32 lg:w-[166px]" />
+  </a>
+  <nav aria-label="Principal" class="flex items-center gap-8">
+    <ul class="hidden items-center gap-8 text-[15px] md:flex">
+      {nav.map((item) => (
+        <li>
+          <a href={item.href} class="underline-offset-4 hover:underline">
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <Button variant="accent" href="#contact">
+      Escríbeme
+    </Button>
+  </nav>
+</header>
