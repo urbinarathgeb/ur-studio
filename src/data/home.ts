@@ -61,8 +61,13 @@ export const services: Service[] = [
   },
 ];
 
-// [Número de WhatsApp Business pendiente: sin número, wa.me deja elegir el contacto.]
-export const whatsappUrl = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
+// Configuración que viene de las variables de entorno (ver .env.example).
+export const isPreview = import.meta.env.PUBLIC_PREVIEW === 'true';
+const whatsappNumber = (import.meta.env.PUBLIC_WHATSAPP_NUMBER ?? '').replace(/\D/g, '');
+
+// Sin número, wa.me abre WhatsApp y deja elegir el contacto.
+export const whatsappUrl = (text: string) =>
+  `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
 
 export const serviceMessage = (serviceName: string) =>
   `Hola Javier, vengo de tu sitio. Me interesa: ${serviceName}.`;
@@ -250,12 +255,12 @@ export const closingSection = {
 export const wordMessage = (word: string) =>
   `Hola Javier, vengo de tu sitio. Mi palabra: “${word}”. ¿Conversamos?`;
 
-// [Clave de acceso de Web3Forms pendiente. Es pública por diseño.]
 export const contactForm = {
   title: '¿Prefieres escribir con calma?',
   intro: 'Usa el formulario. Respondo en el día, de lunes a viernes.',
   endpoint: 'https://api.web3forms.com/submit',
-  accessKey: '[WEB3FORMS_ACCESS_KEY]',
+  // Clave de Web3Forms (pública por diseño). [Pendiente: se carga en Vercel.]
+  accessKey: import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '',
   subject: 'Nuevo mensaje desde urstudio',
   fields: {
     name: 'Nombre',
@@ -268,6 +273,7 @@ export const contactForm = {
   sending: 'Enviando…',
   success: 'Listo, recibí tu mensaje. Te respondo en el día.',
   error: 'No se pudo enviar. Inténtalo de nuevo o escríbeme por WhatsApp.',
+  preview: 'Esta es una versión de prueba: el formulario aún no envía. Escríbeme por WhatsApp.',
 };
 
 export const footer = {

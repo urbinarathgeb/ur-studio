@@ -3,7 +3,7 @@
 // con JavaScript se envía sin salir de la página y el resultado se anuncia en la misma línea.
 // Antispam: honeypot (botcheck), sin captcha.
 import Button from './Button.astro';
-import { contactForm as f } from '../data/home';
+import { contactForm as f, isPreview } from '../data/home';
 
 const field =
   'block w-full min-h-12 rounded-none border-2 border-ink bg-paper p-3 text-lg leading-[1.6] font-light text-ink';
@@ -15,7 +15,10 @@ const label = 'text-[15px] leading-[1.5]';
   method="POST"
   class="mt-2 flex w-full max-w-[560px] flex-col gap-4"
   data-contact-form
+  data-preview={isPreview ? '' : undefined}
 >
+  {/* En la versión de prueba el aviso se ve siempre, también sin JavaScript. */}
+  {isPreview && <p class="text-base leading-[1.6] text-graphite">{f.preview}</p>}
   <input type="hidden" name="access_key" value={f.accessKey} />
   <input type="hidden" name="subject" value={f.subject} />
   <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
@@ -100,6 +103,10 @@ const label = 'text-[15px] leading-[1.5]';
   if (form && status && submit) {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (form.hasAttribute('data-preview')) {
+        status.textContent = contactForm.preview;
+        return;
+      }
       submit.disabled = true;
       status.textContent = contactForm.sending;
       try {
