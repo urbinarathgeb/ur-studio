@@ -1,0 +1,40 @@
+---
+// Lo que he construido: primero los casos de clientes, en grande; después los proyectos
+// propios como lista compacta, presentados por la nota en grafito.
+import ClientCase from './ClientCase.astro';
+import OwnProjectList from './OwnProjectList.astro';
+import Note from './Note.astro';
+import { projects } from '../data/home';
+---
+
+<section
+  id="projects"
+  class="mx-auto flex max-w-[1440px] scroll-mt-4 flex-col gap-12 px-4 py-12 md:px-10 md:py-[72px] lg:gap-[72px] lg:px-24 lg:py-24"
+  aria-labelledby="projects-title"
+>
+  <h2
+    id="projects-title"
+    class="-mb-6 text-[34px] leading-[1.05] font-semibold tracking-[-0.02em] md:text-[44px] lg:-mb-8 lg:text-[56px]"
+  >
+    {projects.title}
+  </h2>
+
+  <div class="flex flex-col gap-4 lg:gap-6">
+    <h3 class="text-[22px] leading-[1.2] font-semibold md:text-2xl lg:text-[28px]">
+      {projects.clients.title}
+    </h3>
+    {projects.clients.items.map((project) => (
+      <ClientCase project={project} />
+    ))}
+  </div>
+
+  <div class="flex flex-col gap-4 lg:gap-5">
+    <h3 class="text-[22px] leading-[1.2] font-semibold md:text-2xl lg:text-[28px]">
+      {projects.own.title}
+    </h3>
+    <Note tilt={-1.5} class="max-w-[520px]">
+      {projects.own.note}
+    </Note>
+    <OwnProjectList items={projects.own.items} linkLabel={projects.own.linkLabel} />
+  </div>
+</section>

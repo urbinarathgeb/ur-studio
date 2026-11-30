@@ -1,0 +1,44 @@
+---
+// Proyectos propios: lista compacta, sin cajas ni capturas, para no competir con los casos
+// de clientes. Cada fila parte con lo que resuelve; el nombre va como dato secundario.
+import Note from './Note.astro';
+import type { OwnProject } from '../data/home';
+
+interface Props {
+  items: OwnProject[];
+  linkLabel: string;
+}
+
+const { items, linkLabel } = Astro.props;
+---
+
+<ul class="border-b-[1.5px] border-ink">
+  {items.map((project) => (
+    <li class="flex flex-col gap-2 border-t-[1.5px] border-ink py-[18px] lg:flex-row lg:gap-12 lg:py-6">
+      <div class="flex min-w-0 flex-1 flex-col gap-2">
+        <h4 class="text-xl leading-[1.25] font-semibold md:text-[22px] lg:text-2xl">
+          {project.headline}
+        </h4>
+        {project.note && (
+          <Note tilt={-2} size="sm" class="mt-4 w-fit max-w-full">
+            {project.note}
+          </Note>
+        )}
+      </div>
+      <p class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[15px] lg:w-[300px] lg:shrink-0 lg:pt-1.5">
+        <span class="text-base font-semibold">{project.name}</span>
+        {project.url && (
+          <a
+            href={project.url}
+            class="underline underline-offset-4 hover:no-underline"
+            target="_blank"
+            rel="noopener"
+          >
+            {linkLabel}
+            <span class="sr-only">: {project.name} (se abre en otra pestaña)</span>
+          </a>
+        )}
+      </p>
+    </li>
+  ))}
+</ul>

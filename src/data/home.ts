@@ -78,3 +78,69 @@ export const nav = [
   { href: '#studio', label: 'El estudio' },
   { href: '#contact', label: 'Contacto' },
 ];
+
+export interface ClientProject {
+  id: string;
+  name: string;
+  /** Lo que cambió para el cliente: es el titular del proyecto. */
+  headline: string;
+  description: string;
+  imageAlt: string;
+}
+
+export interface OwnProject {
+  id: string;
+  name: string;
+  /** Lo que resuelve, en una frase: es el titular de la fila. */
+  headline: string;
+  url?: string;
+  /** Nota al margen en grafito, solo si hace falta. */
+  note?: string;
+}
+
+export const projects = {
+  title: 'Lo que he construido',
+  clients: {
+    title: 'Para clientes',
+    items: [
+      {
+        id: 'dar',
+        name: 'DAR Ingeniería',
+        headline: 'Ahora cambian su web ellos mismos, sin llamar a nadie.',
+        description:
+          'Sitio autoadministrable para una empresa de ingeniería: una página clara para presentar sus servicios y recibir contactos, que ellos mismos actualizan.',
+        imageAlt: '[captura de DAR Ingeniería]',
+      },
+    ] satisfies ClientProject[],
+  },
+  own: {
+    title: 'Proyectos propios',
+    note: 'Los proyectos propios los hice para resolver problemas reales y probar ideas. Muestran lo que puedo construir para tu negocio.',
+    linkLabel: 'Ver sitio',
+    items: [
+      {
+        id: 'brewery-protocols',
+        name: 'Protocolos para cervecerías',
+        headline: 'Los protocolos de la cervecería salieron de las planillas sueltas.',
+      },
+      {
+        id: 'cutlog',
+        name: 'CutLog',
+        headline: '[Qué cambió con CutLog, en una frase.]',
+      },
+      {
+        id: 'great-place-to-apply',
+        name: 'Great Place To Apply',
+        headline: 'Para saber cómo te tratan en una postulación, antes de postular.',
+        url: 'https://greatplacetoapply.vercel.app',
+        note: '↑ no prendió, pero está completa y funciona',
+      },
+      {
+        id: 'the-verb-project',
+        name: 'The Verb Project',
+        headline: 'Los verbos irregulares del inglés, como juego y no como lista.',
+        url: 'https://theverbproject.vercel.app',
+      },
+    ] satisfies OwnProject[],
+  },
+};
