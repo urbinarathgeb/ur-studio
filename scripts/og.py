@@ -32,36 +32,51 @@ INK, PAPER, GRAPH = '#1C1A18', '#FAFAF8', '#3A3A3A'
 svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">',
        f'<rect width="1200" height="630" fill="{PAPER}"/>']
 
-# Logo horizontal (de Logo.astro), arriba a la derecha.
+# Todo va centrado y dentro del cuadrado central (x 285 a 915): WhatsApp y otras apps
+# recortan la miniatura al centro en cuadrado.
+CX = 600
+
+# Logo horizontal (de Logo.astro), arriba y al centro.
 logo = open(f'{site}/src/components/Logo.astro').read()
 inner = re.search(r'<svg[^>]*>(.*)</svg>', logo, re.S).group(1)
-svg.append(f'<svg x="880" y="48" width="256" height="100" viewBox="0 0 640 250" fill="none">{inner}</svg>')
+lw, lh = 205, 80
+svg.append(f'<svg x="{CX - lw/2:.0f}" y="36" width="{lw}" height="{lh}" viewBox="0 0 640 250" fill="none">{inner}</svg>')
 
 # Firma: "you are" con u y r en contorno.
-X, size = 88, 132
-parts, w = text(p600, 'you are', size, X, 300, tracking=-0.03)
+size = 124
+_, w = text(p600, 'you are', size, 0, 0, tracking=-0.03)
+parts, _ = text(p600, 'you are', size, CX - w/2, 268, tracking=-0.03)
 for d, ch in parts:
     if ch in 'ur':
         svg.append(f'<path d="{d}" fill="{PAPER}" stroke="{INK}" stroke-width="{0.09*size:.1f}" stroke-linejoin="round" paint-order="stroke fill"/>')
     else:
         svg.append(f'<path d="{d}" fill="{INK}"/>')
 
-# Palabra en Shantell sobre el destacador azul, y el cursor.
-wsize = 128
+# Palabra en Shantell sobre el destacador azul, y el cursor; el conjunto va centrado.
+wsize = 116
+base = 420
 hl = open(f'{site}/src/data/highlighter.ts').read()
 blue = re.search(r"blue: \{\s*viewBox: '([^']+)',\s*a: '([^']+)',\s*b: '([^']+)'", hl)
-wparts, ww = text(shan, 'online', wsize, X + 0.2*wsize, 465)
-hx, hy, hw, hh = X - 4, 465 - wsize*0.62, ww + 0.4*wsize + 8, wsize*0.78
+_, ww = text(shan, 'online', wsize, 0, 0)
+_, cw = text(p400, '_', size, 0, 0)
+hw = ww + 0.4*wsize
+gap = 0.14*size
+total = hw + gap + cw
+hx = CX - total/2
+hy, hh = base - wsize*0.62, wsize*0.78
 svg.append(f'<svg x="{hx:.0f}" y="{hy:.0f}" width="{hw:.0f}" height="{hh:.0f}" viewBox="{blue.group(1)}" preserveAspectRatio="none">'
            f'<path d="{blue.group(2)}" fill="#6FD0F5"/><path d="{blue.group(3)}" fill="#6FD0F5" opacity="0.85" style="mix-blend-mode:multiply"/></svg>')
+wparts, _ = text(shan, 'online', wsize, hx + 0.2*wsize, base)
 for d, _ in wparts:
     svg.append(f'<path d="{d}" fill="{INK}"/>')
-cparts, _ = text(p400, '_', size, hx + hw + 0.12*size, 465)
+cparts, _ = text(p400, '_', size, hx + hw + gap, base)
 for d, _ in cparts:
     svg.append(f'<path d="{d}" fill="{INK}"/>')
 
 # Frase en español pegada a la firma.
-fparts, _ = text(p600, 'Tu negocio, en internet.', 46, X, 560, tracking=-0.01)
+fsize = 42
+_, fw = text(p600, 'Tu negocio, en internet.', fsize, 0, 0, tracking=-0.01)
+fparts, _ = text(p600, 'Tu negocio, en internet.', fsize, CX - fw/2, 520, tracking=-0.01)
 for d, _ in fparts:
     svg.append(f'<path d="{d}" fill="{INK}"/>')
 
