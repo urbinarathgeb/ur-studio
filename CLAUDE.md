@@ -22,6 +22,8 @@ Sitio de UR studio, estudio de diseño y desarrollo web en Santiago, Chile.
 - Fuentes servidas desde el sitio, sin Google Fonts: Parkinsans y Space Mono vía Fontsource; Shantell es una instancia propia en `public/fonts/shantell-sans-note.woff2` (INFM 25, BNCE 0, wght 340, latín), generada con `fonttools varLib.instancer` desde `@fontsource-variable/shantell-sans` (`latin-full-italic`).
 - Interacción con scripts propios de Astro, sin frameworks. El estuche emite el evento `ur:service` para que otras secciones reaccionen.
 - Formulario: Web3Forms (sin servidor; la clave de acceso es pública por diseño). Antispam con honeypot, sin captcha. Debe funcionar sin JavaScript.
+- Variables de entorno públicas en `.env.example` (tipadas en `src/env.d.ts`): `PUBLIC_PREVIEW=true` marca la versión de prueba (el formulario avisa en vez de enviar y el sitio no se indexa); `PUBLIC_WEB3FORMS_KEY`, `PUBLIC_WHATSAPP_NUMBER` y `PUBLIC_SITE_URL` se cargan en Vercel.
+- Imagen para compartir (`public/og.png`) generada con `scripts/og.py` (texto en trazos con fonttools); favicon desde el ícono del Figma de marca.
 - Contenido pendiente va entre corchetes, por ejemplo "[captura de CutLog]".
 
 ## Calidad
