@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "astro check && eslint . && prettier --check ."
+    "check": "astro check && eslint . && prettier --check .",
+    "dev:red": "astro dev --host"
   },
   "dependencies": {
     "@fontsource-variable/parkinsans": "^5.3.0",
