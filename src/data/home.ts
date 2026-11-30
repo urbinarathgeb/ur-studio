@@ -144,3 +144,42 @@ export const projects = {
     ] satisfies OwnProject[],
   },
 };
+
+export interface ProcessStep {
+  title: string;
+  description: string;
+  /** Momento B: la promesa genérica que se tacha y la nota que firma la propia. */
+  revision?: { replaced: string; note: string; tilt: number };
+}
+
+export const processSection = {
+  title: 'De la primera conversación a tu web en línea',
+  steps: [
+    {
+      title: 'Conversamos.',
+      description: 'Me cuentas tu negocio y qué necesitas, por WhatsApp o en una llamada.',
+    },
+    {
+      title: 'Propuesta, en 24 horas.',
+      description: 'Te envío el alcance, el plazo y un precio cerrado.',
+      revision: {
+        replaced: 'en unos días',
+        note: '↑ esto lo cumplo, de lunes a viernes',
+        tilt: -3,
+      },
+    },
+    {
+      title: 'Diseño y desarrollo, 2 a 3 semanas.',
+      description: 'Ves avances y me das tu opinión. Te explico cada decisión.',
+    },
+    {
+      title: 'Lanzamiento.',
+      description: 'Tu web queda en línea, a tu nombre, y te enseño a usarla.',
+    },
+    {
+      title: '30 días de ajustes incluidos.',
+      description: 'Si algo no quedó como esperabas, lo arreglamos.',
+      revision: { replaced: 'garantía', note: '↑ sin letra chica', tilt: 2 },
+    },
+  ] satisfies ProcessStep[],
+};
