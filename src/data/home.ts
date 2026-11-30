@@ -99,9 +99,9 @@ export interface OwnProject {
 }
 
 export const projects = {
-  title: 'Lo que he construido',
+  title: 'Sitios que ya están funcionando',
   clients: {
-    title: 'Para clientes',
+    title: 'Con clientes',
     items: [
       {
         id: 'dar',
@@ -114,8 +114,8 @@ export const projects = {
     ] satisfies ClientProject[],
   },
   own: {
-    title: 'Proyectos propios',
-    note: 'Los proyectos propios los hice para resolver problemas reales y probar ideas. Muestran lo que puedo construir para tu negocio.',
+    title: 'Del estudio',
+    note: 'Nacieron para resolver problemas reales y probar ideas. Muestran lo que puedo construir para tu negocio.',
     linkLabel: 'Ver sitio',
     items: [
       {
@@ -186,14 +186,13 @@ export const processSection = {
 
 export const studioSection = {
   title: 'El estudio',
-  photoAlt: '[Foto de Javier]',
-  intro: 'Soy Javier Urbina Rathgeb, diseñador y desarrollador web, desde Santiago.',
+  intro: 'Soy Javier Urbina Rathgeb, diseñador y desarrollador web.',
   /** "you are" va marcado en el componente como inglés. */
   nameBefore: 'UR son mis apellidos. En inglés suena a',
   nameEnglish: 'you are',
-  nameAfter: ': tú. Las dos cosas, en dos letras.',
+  nameAfter: ', tú. Las dos cosas, en dos letras.',
   promise:
-    'Trabajas directo con quien diseña y construye tu sitio, de principio a fin. Sin intermediarios y sin letra chica. Uso IA para avanzar más rápido; las decisiones las tomo yo.',
+    'Trabajas directo con quien diseña y construye tu sitio, de principio a fin. Sin intermediarios y sin letra chica.',
 };
 
 export interface Question {
@@ -241,6 +240,7 @@ export const closingSection = {
   /** La frase en español pegada a la firma; también es la etiqueta del campo. */
   help: 'Escribe cómo quieres que esté tu negocio y te armo el mensaje.',
   previewLabel: 'Así llega a mi WhatsApp',
+  photoAlt: 'Javier Urbina Rathgeb',
   button: 'Enviar por WhatsApp',
   alternative:
     '¿Prefieres escribir con calma? Usa el formulario. Respondo en el día, de lunes a viernes.',
@@ -252,6 +252,8 @@ export const wordMessage = (word: string) =>
 
 // [Clave de acceso de Web3Forms pendiente. Es pública por diseño.]
 export const contactForm = {
+  title: '¿Prefieres escribir con calma?',
+  intro: 'Usa el formulario. Respondo en el día, de lunes a viernes.',
   endpoint: 'https://api.web3forms.com/submit',
   accessKey: '[WEB3FORMS_ACCESS_KEY]',
   subject: 'Nuevo mensaje desde urstudio',

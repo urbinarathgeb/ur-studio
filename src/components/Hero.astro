@@ -111,20 +111,18 @@ const service = services[0]!;
     document.querySelectorAll<HTMLAnchorElement>('[data-whatsapp]').forEach((link) => {
       link.href = whatsappUrl(serviceMessage(data.name ?? ''));
     });
-    document
-      .querySelectorAll<SVGSVGElement>('[data-signature] [data-highlighter]')
-      .forEach((svg) => {
-        const shape = highlighterShapes[color];
-        svg.setAttribute('viewBox', shape.viewBox);
-        const [a, b] = svg.querySelectorAll('path');
-        a?.setAttribute('d', shape.a);
-        b?.setAttribute('d', shape.b);
-        if (animate && !reducedMotion) {
-          svg.classList.remove('stroke-in');
-          void svg.getBoundingClientRect();
-          svg.classList.add('stroke-in');
-        }
-      });
+    document.querySelectorAll<SVGSVGElement>('[data-highlighter]').forEach((svg) => {
+      const shape = highlighterShapes[color];
+      svg.setAttribute('viewBox', shape.viewBox);
+      const [a, b] = svg.querySelectorAll('path');
+      a?.setAttribute('d', shape.a);
+      b?.setAttribute('d', shape.b);
+      if (animate && !reducedMotion) {
+        svg.classList.remove('stroke-in');
+        void svg.getBoundingClientRect();
+        svg.classList.add('stroke-in');
+      }
+    });
     document.dispatchEvent(new CustomEvent('ur:service', { detail: { ...data } }));
   }
 

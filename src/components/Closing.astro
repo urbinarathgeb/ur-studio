@@ -1,10 +1,11 @@
 ---
 // Cierre: la firma que escribe contigo. El visitante completa "you are ___" con su palabra
-// y se arma el mensaje de WhatsApp. Debajo, el formulario para quien prefiere escribir con calma.
-// Sin JavaScript, el botón abre WhatsApp con la palabra del estuche y el formulario se envía igual.
+// y se arma el mensaje de WhatsApp. Es el último gran momento de la página.
+// Sin JavaScript, el botón abre WhatsApp con la palabra del estuche.
+import { Image } from 'astro:assets';
 import Signature from './Signature.astro';
+import photo from '../assets/javier.jpg';
 import Button from './Button.astro';
-import ContactForm from './ContactForm.astro';
 import { closingSection as c, services, wordMessage, whatsappUrl } from '../data/home';
 
 const defaultWord = services[0]?.word ?? 'online';
@@ -51,7 +52,17 @@ const defaultWord = services[0]?.word ?? 'online';
 
     <div class="flex w-full flex-col gap-3.5 min-[1100px]:w-[420px] min-[1100px]:shrink-0">
       <div class="rounded-[20px] border-2 border-ink bg-accent px-[22px] py-5">
-        <p class="text-[15px] leading-[1.5]">{c.previewLabel}</p>
+        <div class="mb-2 flex items-center gap-3">
+          <Image
+            src={photo}
+            alt={c.photoAlt}
+            width={64}
+            height={64}
+            densities={[1, 2]}
+            class="size-14 shrink-0 rounded-full border-2 border-ink md:size-16"
+          />
+          <p class="text-[15px] leading-[1.5]">{c.previewLabel}</p>
+        </div>
         <p class="text-lg leading-[1.6] font-light" aria-live="polite" data-message-preview>
           {wordMessage(defaultWord)}
         </p>
@@ -69,10 +80,6 @@ const defaultWord = services[0]?.word ?? 'online';
       </Button>
     </div>
   </div>
-
-  <p class="text-base leading-[1.6] font-light text-graphite md:text-lg">{c.alternative}</p>
-
-  <ContactForm />
 </section>
 
 <style>
@@ -113,6 +120,18 @@ const defaultWord = services[0]?.word ?? 'online';
     border-bottom-color: var(--color-ink);
   }
   /* El slot entra en la firma con estilos propios: la palabra no puede salir del margen. */
+  /* El cursor parpadea mientras el cierre está en pantalla: la pista de que aquí se escribe.
+     Con movimiento reducido queda quieto. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-closing].is-visible :global(.closing-signature .cursor) {
+      animation: blink 1.1s steps(1) infinite;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
   :global(.closing-signature > span:last-child) {
     display: flex;
     max-width: 100%;
@@ -130,6 +149,12 @@ const defaultWord = services[0]?.word ?? 'online';
   const input = closing?.querySelector<HTMLInputElement>('[data-word-input]');
   const preview = closing?.querySelector<HTMLElement>('[data-message-preview]');
   const link = closing?.querySelector<HTMLAnchorElement>('[data-word-whatsapp]');
+
+  if (closing && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) =>
+      closing.classList.toggle('is-visible', entry?.isIntersecting ?? false),
+    ).observe(closing);
+  }
 
   if (input && preview && link) {
     // Mientras no escribas nada propio, la palabra sigue a la del estuche.

@@ -1,13 +1,20 @@
 ---
-// Footer: quién está detrás, los contactos y la línea para agencias.
+// Footer: la página cierra con la marca. El logo completo, quién está detrás y,
+// con peso propio, la línea para agencias (la segunda línea de clientes).
+import Logo from './Logo.astro';
 import { footer } from '../data/home';
 ---
 
-<footer class="mx-auto max-w-[1440px] border-t-[1.5px] border-ink px-4 pt-10 pb-28 md:px-10 md:pb-10 lg:px-24">
-  <div class="flex flex-col gap-2 text-[15px] leading-[1.5]">
-    <p>{footer.credit}</p>
-    <p class="text-graphite">{footer.links}</p>
-    <p class="mt-2 text-lg">
+<footer class="mx-auto max-w-[1440px] px-4 pb-28 md:px-10 md:pb-12 lg:px-24">
+  <div class="flex flex-col gap-8 border-t-[1.5px] border-ink pt-10 md:flex-row md:items-end md:justify-between md:gap-12 lg:pt-14">
+    <div class="flex flex-col gap-5">
+      <Logo class="h-auto w-52 lg:w-64" />
+      <div class="flex flex-col gap-1 text-[15px] leading-[1.5]">
+        <p>{footer.credit}</p>
+        <p class="text-graphite">{footer.links}</p>
+      </div>
+    </div>
+    <p class="max-w-[440px] text-xl leading-[1.35] font-medium md:text-right lg:text-2xl">
       {footer.agencies}
       <a href="#contact" class="underline underline-offset-4 hover:no-underline">
         {footer.agenciesLink}
