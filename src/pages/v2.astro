@@ -1,0 +1,805 @@
+---
+// Prototipo v2: rediseño desde cero. La pantalla queda fija y el scroll cambia de escena;
+// la rueda indica dónde estás y sirve de navegación. Sin JS o con movimiento reducido,
+// se ve como una página normal con todo el contenido.
+import '@fontsource-variable/schibsted-grotesk';
+import '@fontsource-variable/schibsted-grotesk/wght-italic.css';
+import '@fontsource-variable/martian-mono';
+import Logo from '../components/Logo.astro';
+import { services, hero, projects, processSection } from '../data/home';
+
+const scenes = [
+  { id: 'inicio', label: 'Inicio' },
+  { id: 'servicios', label: 'Servicios' },
+  { id: 'proyectos', label: 'Proyectos' },
+  { id: 'proceso', label: 'Proceso' },
+  { id: 'contacto', label: 'Contacto' },
+];
+const first = services[0]!;
+const featured = projects.clients.items[0]!;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>UR studio, prototipo v2</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#141312" />
+  </head>
+  <body>
+    <a class="logo-link" href="#inicio" aria-label="UR studio, inicio">
+      <Logo class="logo" />
+    </a>
+    <a class="pill light top-cta" href="#contacto" data-jump="4">
+      Escríbeme
+    </a>
+
+    <nav class="wheel" aria-label="Secciones">
+      <div class="dial" aria-hidden="true"></div>
+      <ol>
+        {scenes.map((s, i) => (
+          <li style={`--i:${i}`}>
+            <a href={`#${s.id}`} data-jump={i}>
+              <span class="num">{i + 1}</span>
+              {s.label}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <main class="track" style={`--n:${scenes.length}`}>
+      <div class="snaps" aria-hidden="true">
+        {scenes.map(() => (
+          <span />
+        ))}
+      </div>
+      <div class="stage">
+        <section id="inicio" tabindex="-1" class="scene hero">
+          <div class="shots" aria-hidden="true">
+            <div class="shot a">[sitio de DAR Ingeniería en movimiento]</div>
+            <div class="shot b">[vista móvil]</div>
+          </div>
+          <div class="in">
+            <h1 class="sig">
+              <span lang="en">you are</span>
+              <br />
+              <span lang="en">{first.word}</span>
+              <span class="cur">_</span>
+            </h1>
+            <p class="phrase">{first.phrase}</p>
+            <p class="body">{first.summary}</p>
+            <div class="acts">
+              <a class="pill light" href="#contacto" data-jump="4">
+                {hero.whatsapp} <span class="tri"></span>
+              </a>
+              <a class="pill" href="#proyectos" data-jump="2">
+                {hero.projects}
+              </a>
+            </div>
+            <p class="mono muted">{hero.promise}</p>
+          </div>
+        </section>
+
+        <section id="servicios" tabindex="-1" class="scene services">
+          <div class="in">
+            <p class="mono muted">Qué necesitas</p>
+            <ul>
+              {services.map((s) => (
+                <li>
+                  <span class="name">{s.name}</span>
+                  <span class="word" lang="en">
+                    you are {s.word}
+                  </span>
+                  <span class="mono price">desde {s.fromPrice}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id="proyectos" tabindex="-1" class="scene work">
+          <div class="shot big">[captura de DAR Ingeniería]</div>
+          <div class="in">
+            <p class="mono muted">{projects.title}</p>
+            <h2>{featured.headline}</h2>
+            <p class="body">
+              {featured.name}. {featured.description}
+            </p>
+            <p class="mono muted">
+              1 de {projects.clients.items.length + projects.own.items.length}
+            </p>
+          </div>
+        </section>
+
+        <section id="proceso" tabindex="-1" class="scene process">
+          <div class="in">
+            <h2>{processSection.title}</h2>
+            <ol>
+              {processSection.steps.map((st, i) => (
+                <li>
+                  <span class="mono muted">{i + 1} de 5</span>
+                  <b>{st.title}</b>
+                  <span class="muted">{st.description}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section id="contacto" tabindex="-1" class="scene contact">
+          <div class="in">
+            <h2>
+              <span lang="en">you are next</span>
+              <span class="cur">_</span>
+            </h2>
+            <form action="#contacto">
+              <label>
+                Tu nombre
+                <input name="name" autocomplete="name" />
+              </label>
+              <label>
+                Tu WhatsApp o correo
+                <input name="contact" />
+              </label>
+              <label>
+                Qué necesitas
+                <select name="need">
+                  {services.map((s) => (
+                    <option>{s.name}</option>
+                  ))}
+                </select>
+              </label>
+              <label class="wide">
+                Cuéntame de tu negocio<textarea name="message" rows="3"></textarea>
+              </label>
+              <div class="acts wide">
+                <button class="pill light" type="submit">
+                  Enviar <span class="tri"></span>
+                </button>
+                <a class="pill" href="#contacto">
+                  {hero.whatsapp}
+                </a>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <style is:global>
+      :root {
+        --bg: #141312;
+        --panel: #1c1a18;
+        --line: #2e2b28;
+        --tx: #fafaf8;
+        --mu: #8c8780;
+        --sig: #ff5a1f;
+        --pad: clamp(16px, 4vw, 56px);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html {
+        background: var(--bg);
+      }
+      body {
+        font-family: 'Schibsted Grotesk Variable', sans-serif;
+        color: var(--tx);
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: inherit;
+      }
+      .mono {
+        font-family: 'Martian Mono Variable', monospace;
+        font-weight: 300;
+        font-size: 12px;
+      }
+      .muted {
+        color: var(--mu);
+      }
+      .cur {
+        color: var(--sig);
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 6px;
+        background: #2a2724;
+        color: var(--tx);
+        font: 500 15px/1 inherit;
+        font-family: inherit;
+        text-decoration: none;
+        border: 0;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .pill.light {
+        background: var(--tx);
+        color: var(--bg);
+      }
+      .scene:focus {
+        outline: none;
+      }
+      .pill:focus-visible,
+      .wheel a:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 2px solid var(--sig);
+        outline-offset: 2px;
+      }
+      .tri {
+        width: 0;
+        height: 0;
+        border-left: 6px solid currentColor;
+        border-block: 4px solid transparent;
+      }
+      .logo-link {
+        position: fixed;
+        z-index: 20;
+        top: 18px;
+        left: var(--pad);
+        color: var(--tx);
+      }
+      .logo {
+        width: 112px;
+        height: auto;
+        display: block;
+        --logo-accent: var(--sig);
+      }
+      .top-cta {
+        position: fixed;
+        z-index: 20;
+        top: 16px;
+        right: var(--pad);
+      }
+
+      /* ---------- Escenas: base (sin JS = página normal) ---------- */
+      .scene {
+        position: relative;
+        min-height: 100svh;
+        padding: 96px var(--pad) 120px calc(var(--pad) + var(--wheel-space, 0px));
+        display: flex;
+        align-items: flex-end;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      .in {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 1100px;
+      }
+      .body {
+        font-size: 17px;
+        line-height: 1.5;
+        color: #c9c4bc;
+        max-width: 480px;
+        margin-top: 12px;
+      }
+      .acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 26px 0 14px;
+      }
+      h2 {
+        font-size: clamp(36px, 6vw, 88px);
+        font-weight: 750;
+        letter-spacing: -0.045em;
+        line-height: 0.95;
+        max-width: 16ch;
+      }
+      .shot {
+        background: #2a2724;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #5f5a54;
+        font:
+          300 12px 'Martian Mono Variable',
+          monospace;
+      }
+
+      .hero .shots {
+        position: absolute;
+        inset: 0;
+      }
+      .hero .shot.a {
+        position: absolute;
+        right: var(--pad);
+        top: 90px;
+        width: min(62vw, 860px);
+        aspect-ratio: 16/10;
+      }
+      .hero .shot.b {
+        position: absolute;
+        right: calc(var(--pad) + 4vw);
+        top: calc(90px + min(38vw, 520px));
+        width: min(18vw, 220px);
+        aspect-ratio: 9/18;
+        background: #34312d;
+      }
+      .hero::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, rgb(20 19 18 / 0.9) 0 35%, rgb(20 19 18 / 0.35));
+      }
+      .sig {
+        font-size: clamp(64px, 11vw, 168px);
+        font-weight: 800;
+        line-height: 0.84;
+        letter-spacing: -0.055em;
+      }
+      .phrase {
+        font-size: clamp(22px, 2.4vw, 32px);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin-top: 24px;
+      }
+
+      .services ul {
+        list-style: none;
+        padding: 0;
+        margin-top: 20px;
+        border-top: 1px solid var(--line);
+      }
+      .services li {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px 24px;
+        align-items: baseline;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .services .name {
+        font-size: clamp(30px, 5vw, 72px);
+        font-weight: 750;
+        letter-spacing: -0.04em;
+        line-height: 1;
+      }
+      .services .word {
+        grid-row: 2;
+        color: var(--mu);
+        font-style: italic;
+      }
+      .services .price {
+        grid-row: 1 / 3;
+        color: var(--tx);
+      }
+
+      .work .shot.big {
+        position: absolute;
+        inset: 80px var(--pad) 40% calc(var(--pad) + var(--wheel-space, 0px));
+      }
+      .work h2 {
+        margin-top: 12px;
+      }
+
+      .process ol {
+        list-style: none;
+        padding: 0;
+        margin-top: 40px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        border-top: 1px solid var(--line);
+      }
+      .process li {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 16px 16px 0 0;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      .process li b {
+        font-size: 18px;
+        font-weight: 650;
+        margin-top: 18px;
+      }
+      .process li:nth-child(2) .mono {
+        color: var(--sig);
+      }
+
+      .contact {
+        align-items: center;
+      }
+      .contact form {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-top: 36px;
+        max-width: 900px;
+      }
+      .contact label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--mu);
+      }
+      .contact .wide {
+        grid-column: 1 / -1;
+      }
+      .contact input,
+      .contact select,
+      .contact textarea {
+        font: inherit;
+        font-size: 16px;
+        color: var(--tx);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 12px;
+      }
+
+      /* ---------- Rueda ---------- */
+      .wheel {
+        --R: 340px;
+        --step: 11deg;
+        position: fixed;
+        z-index: 15;
+        left: calc(var(--R) * -2 + 96px);
+        top: 50%;
+        width: calc(var(--R) * 2);
+        height: calc(var(--R) * 2);
+        margin-top: calc(var(--R) * -1);
+        pointer-events: none;
+      }
+      .dial,
+      .wheel ol {
+        position: absolute;
+        inset: 0;
+        transform: rotate(calc(var(--p, 0) * var(--step) * -1));
+      }
+      .dial {
+        border-radius: 50%;
+        background: repeating-conic-gradient(
+          from -0.25deg,
+          var(--line) 0 0.5deg,
+          transparent 0.5deg 3deg
+        );
+        mask: radial-gradient(
+          circle,
+          transparent calc(var(--R) - 14px),
+          #000 calc(var(--R) - 13px)
+        );
+      }
+      .wheel ol {
+        list-style: none;
+        padding: 0;
+      }
+      .wheel li {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: rotate(calc(var(--i) * var(--step))) translate(calc(var(--R) + 14px), -50%);
+        transform-origin: 0 0;
+      }
+      .wheel a {
+        pointer-events: auto;
+        display: inline-flex;
+        gap: 10px;
+        align-items: baseline;
+        padding: 6px 8px;
+        text-decoration: none;
+        font-size: 17px;
+        color: var(--mu);
+        opacity: calc(1 - min(1, abs(var(--i) - var(--p, 0)) * 0.22));
+        transition: color 0.2s;
+      }
+      .wheel a .num {
+        font:
+          300 11px 'Martian Mono Variable',
+          monospace;
+      }
+      .wheel a[aria-current='true'] {
+        color: var(--tx);
+      }
+      .wheel a[aria-current='true'] .num {
+        color: var(--sig);
+      }
+      .wheel a:hover {
+        color: var(--tx);
+      }
+      :root {
+        --wheel-space: 150px;
+      }
+
+      /* ---------- Escenario fijo (con JS y movimiento permitido) ---------- */
+      html.staged {
+        scroll-snap-type: y mandatory;
+      }
+      .snaps {
+        display: none;
+      }
+      .staged .track {
+        position: relative;
+        height: calc(var(--n) * 100svh);
+      }
+      .staged .snaps {
+        display: block;
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .staged .snaps span {
+        display: block;
+        height: 100svh;
+        scroll-snap-align: start;
+      }
+      .staged .stage {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        overflow: hidden;
+      }
+      .staged .scene {
+        position: absolute;
+        inset: 0;
+        min-height: 0;
+        visibility: hidden;
+      }
+      .staged .scene[data-state='on'],
+      .staged .scene[data-state='under'],
+      .staged .scene[data-state='over'] {
+        visibility: visible;
+      }
+      /* La escena que queda debajo se corre hacia el lado contrario y se oscurece. */
+      .staged .scene[data-state='under'] {
+        transform: translateX(calc(var(--r) * var(--dx)));
+        filter: brightness(calc(1 - var(--r) * 0.6));
+      }
+      [data-dir='fwd'] {
+        --dx: -6%;
+        --sx: 80px;
+      }
+      [data-dir='back'] {
+        --dx: 6%;
+        --sx: -80px;
+      }
+      /* Hacia adelante, la escena entra detrás de un ">" que barre de izquierda a derecha;
+         hacia atrás, detrás de un "<" que barre de derecha a izquierda. Con una franja de señal adelante. */
+      .staged .scene[data-state='over'] {
+        z-index: 2;
+      }
+      [data-dir='fwd'] .scene[data-state='over'],
+      [data-dir='fwd'] .stage::after {
+        --e: calc(var(--r) * 118% - 18% + var(--lead, 0%));
+        clip-path: polygon(0 0, var(--e) 0, calc(var(--e) + 14%) 50%, var(--e) 100%, 0 100%);
+      }
+      [data-dir='back'] .scene[data-state='over'],
+      [data-dir='back'] .stage::after {
+        --e: calc(118% - var(--r) * 118% - var(--lead, 0%));
+        clip-path: polygon(var(--e) 0, 100% 0, 100% 100%, var(--e) 100%, calc(var(--e) - 14%) 50%);
+      }
+      .staged .scene[data-state='over'] .in {
+        transform: translateX(calc((1 - var(--r)) * var(--sx)));
+      }
+      .staged .stage::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: var(--sig);
+        --lead: 1.2%;
+        visibility: var(--wipe, hidden);
+        pointer-events: none;
+      }
+
+      /* ---------- Móvil: la rueda baja ---------- */
+      @media (max-width: 760px) {
+        :root {
+          --wheel-space: 0px;
+        }
+        .logo {
+          width: 88px;
+        }
+        .wheel {
+          --R: 300px;
+          --step: 22deg;
+          left: 50%;
+          top: auto;
+          bottom: calc(var(--R) * -2 + 30px);
+          margin: 0 0 0 calc(var(--R) * -1);
+        }
+        .wheel li {
+          transform: rotate(calc(var(--i) * var(--step)))
+            translate(-50%, calc(var(--R) * -1 - 40px));
+        }
+        .wheel a {
+          font-size: 14px;
+          flex-direction: column;
+          align-items: center;
+          gap: 2px;
+        }
+        .scene {
+          padding-bottom: 130px;
+          padding-top: 80px;
+        }
+        .hero .shot.a {
+          left: var(--pad);
+          width: auto;
+          top: 76px;
+        }
+        .hero .shot.b {
+          top: 200px;
+          width: 110px;
+        }
+        .hero::after {
+          background: linear-gradient(0deg, rgb(20 19 18 / 0.95) 0 55%, rgb(20 19 18 / 0.3));
+        }
+        .process ol {
+          grid-template-columns: 1fr;
+          margin-top: 24px;
+        }
+        .process li {
+          flex-direction: row;
+          flex-wrap: wrap;
+          gap: 4px 12px;
+          padding: 10px 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .process li b {
+          margin: 0;
+          font-size: 16px;
+        }
+        .process li > span:last-child {
+          display: none;
+        }
+        .contact form {
+          grid-template-columns: 1fr;
+          gap: 10px;
+          margin-top: 20px;
+        }
+        .contact textarea {
+          display: none;
+        }
+        .contact label.wide:has(textarea) {
+          display: none;
+        }
+        .work .shot.big {
+          inset: 70px var(--pad) 48% var(--pad);
+        }
+      }
+    </style>
+
+    <script>
+      const root = document.documentElement;
+      const scenes = [...document.querySelectorAll<HTMLElement>('.scene')];
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('.wheel a')];
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      // El scroll solo decide a qué escena ir; la transición tiene su propio tiempo,
+      // igual si llegas con la rueda del mouse, el dedo, el teclado o un clic en la rueda.
+      const DURATION = 650;
+
+      let staged = false;
+      let shown = 0; // escena en pantalla
+      let anim = 0; // id de la transición en curso (0 = ninguna)
+
+      const nearest = () =>
+        staged
+          ? Math.max(0, Math.min(scenes.length - 1, Math.round(scrollY / innerHeight)))
+          : scenes.reduce((acc, s, j) => (s.offsetTop <= scrollY + innerHeight / 2 ? j : acc), 0);
+      const sceneTop = (i: number) => (staged ? i * innerHeight : (scenes[i]?.offsetTop ?? 0));
+
+      function paint(from: number, to: number, r: number) {
+        const fwd = to > from;
+        root.dataset.dir = fwd ? 'fwd' : 'back';
+        const moving = r > 0 && r < 1;
+        scenes.forEach((s, j) => {
+          let state = 'off';
+          if (!moving) state = j === (r >= 1 ? to : from) ? 'on' : 'off';
+          else if (j === from) state = 'under';
+          else if (j === to) state = 'over';
+          s.dataset.state = state;
+          s.style.setProperty('--r', String(r));
+        });
+        root.style.setProperty('--r', String(r));
+        root.style.setProperty('--wipe', moving ? 'visible' : 'hidden');
+        // La rueda gira con la transición, directo de una escena a la otra.
+        const p = from + (to - from) * r;
+        root.style.setProperty('--p', String(p));
+        const cur = moving ? to : r >= 1 ? to : from;
+        links.forEach((a, j) => a.setAttribute('aria-current', String(j === cur)));
+      }
+
+      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+      // Una sola transición, de la escena en pantalla a la escena destino, aunque haya otras entremedio.
+      function go(to: number, done?: () => void) {
+        if (to === shown) {
+          done?.();
+          return;
+        }
+        const from = shown;
+        const id = ++anim;
+        const t0 = performance.now();
+        let started = false;
+        const finish = () => {
+          if (id !== anim) return;
+          anim = 0;
+          shown = to;
+          paint(from, to, 1);
+          done?.();
+          // Si mientras tanto el scroll quedó en otra escena, sigue hacia allá.
+          const next = nearest();
+          if (next !== shown) go(next);
+        };
+        const step = (now: number) => {
+          started = true;
+          if (id !== anim) return;
+          const t = Math.min(1, (now - t0) / DURATION);
+          paint(from, to, ease(t));
+          if (t < 1) requestAnimationFrame(step);
+          else finish();
+        };
+        requestAnimationFrame(step);
+        // Si la pestaña no está pintando cuadros (en segundo plano), termina igual.
+        setTimeout(() => !started && finish(), 150);
+        setTimeout(finish, DURATION + 250);
+      }
+
+      function update() {
+        if (!staged) {
+          const i = nearest();
+          root.style.setProperty('--p', String(i));
+          links.forEach((a, j) => a.setAttribute('aria-current', String(j === i)));
+          return;
+        }
+        if (!anim) go(nearest());
+      }
+
+      const setup = () => {
+        staged = !reduced.matches;
+        root.classList.toggle('staged', staged);
+        shown = nearest();
+        if (staged) paint(shown, shown, 0);
+        update();
+      };
+
+      document.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach((a) => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          const i = Number(a.dataset.jump);
+          history.replaceState(null, '', a.hash);
+          // El scroll salta de inmediato (la pantalla está fija, no se nota) y la transición va directa.
+          scrollTo({ top: sceneTop(i) });
+          const focus = () => scenes[i]?.focus({ preventScroll: true });
+          if (staged) {
+            anim = 0;
+            go(i, focus);
+          } else focus();
+        });
+      });
+
+      addEventListener('scroll', update, { passive: true });
+      addEventListener('resize', () => {
+        if (staged) scrollTo({ top: sceneTop(shown) });
+      });
+      reduced.addEventListener('change', setup);
+      // Entrar con un enlace directo (#contacto) cae en su escena.
+      const start = scenes.findIndex((s) => '#' + s.id === location.hash);
+      setup();
+      if (start > 0) {
+        scrollTo({ top: sceneTop(start) });
+        shown = start;
+        if (staged) paint(start, start, 0);
+        update();
+      }
+    </script>
+  </body>
+</html>
