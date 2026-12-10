@@ -1,5 +1,7 @@
 // Escenario fijo: el scroll elige la escena, la rueda indica dónde estás y navega.
 const root = document.documentElement;
+// BOCETO (temporal): ?luz prueba color por escena y el ">" grande (src/styles/light-sketch.css).
+if (new URLSearchParams(location.search).has('luz')) root.dataset['light'] = '';
 const scenes = [...document.querySelectorAll<HTMLElement>('.scene')];
 const snaps = [...document.querySelectorAll<HTMLElement>('.snaps span')];
 const wheel = document.querySelector<HTMLElement>('.wheel')!;
