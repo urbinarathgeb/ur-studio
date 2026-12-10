@@ -1,0 +1,127 @@
+---
+// Todos los proyectos: el archivo completo, con scroll normal. La escena Proyectos de la home
+// muestra solo los destacados (featured); acá están todos, agrupados.
+// Versión básica de prototipo: se diseña a fondo cuando haya más material.
+import Base from '../layouts/Base.astro';
+import LogoUr from '../components/LogoUr.astro';
+import { projects } from '../data/home';
+
+const posterFor = (id: string) =>
+  ['dar', 'the-verb-project', 'great-place-to-apply'].includes(id)
+    ? `/proyectos/${id}-escritorio.jpg`
+    : undefined;
+
+const groups = [
+  {
+    title: projects.clients.title,
+    note: undefined as string | undefined,
+    items: projects.clients.items.map((p) => ({
+      id: p.id,
+      name: p.name,
+      headline: p.headline,
+      url: p.url,
+      note: undefined as string | undefined,
+    })),
+  },
+  {
+    title: projects.own.title,
+    note: projects.own.note,
+    items: projects.own.items.map((p) => ({
+      id: p.id,
+      name: p.name,
+      headline: p.headline,
+      url: p.url,
+      note: p.note,
+    })),
+  },
+];
+---
+
+<Base title="Todos los proyectos, UR studio">
+  <header class="flex items-center justify-between gap-4 px-pad py-[22px]">
+    <a class="text-ink [&_.logo-ur]:text-[22px]" href="/" aria-label="UR studio, inicio">
+      <LogoUr />
+    </a>
+    <a class="text-ink text-[15px] underline-offset-[3px]" href="/#proyectos">
+      Volver a los destacados
+    </a>
+  </header>
+
+  <main class="max-w-[1280px] px-pad pt-8 pb-24">
+    <h1 class="text-[clamp(36px,6vw,72px)] leading-none font-semibold tracking-[-0.04em]">
+      {projects.allLabel}
+    </h1>
+    {groups.map((group) => (
+      <section class="mt-[clamp(48px,8vw,96px)]" aria-labelledby={`g-${group.title}`}>
+        <h2 id={`g-${group.title}`} class="text-[15px] text-ink-soft font-medium">
+          {group.title}
+        </h2>
+        {group.note && <p class="text-[15px] text-ink-soft mt-1.5 max-w-[52ch]">{group.note}</p>}
+        <ul class="list-none p-0">
+          {group.items.map((item) => {
+            const poster = posterFor(item.id);
+            return (
+              <li class="border-surface-strong grid grid-cols-1 gap-[18px] border-t py-7 first:mt-4 min-[900px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] min-[900px]:items-center min-[900px]:gap-[clamp(32px,5vw,72px)]">
+                <div class="shot">
+                  {poster ? (
+                    <img src={poster} alt={`${item.name}, captura`} loading="lazy" />
+                  ) : (
+                    <span class="bg-surface text-ink-soft flex items-center justify-center py-4 pr-4 pl-[12%] text-center text-sm">
+                      [captura de {item.name}]
+                    </span>
+                  )}
+                </div>
+                <div>
+                  <p class="text-[15px] text-ink-soft">{item.name}</p>
+                  <h3 class="mt-1.5 max-w-[22ch] text-[clamp(24px,3vw,40px)] leading-[1.08] font-semibold tracking-[-0.03em]">
+                    {item.headline}
+                  </h3>
+                  <p class="mt-3.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[15px]">
+                    {item.url && (
+                      <a
+                        class="text-ink underline-offset-[3px]"
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        Ver sitio
+                        <span class="sr-only"> de {item.name} (se abre en otra pestaña)</span>
+                      </a>
+                    )}
+                    {item.note && <span class="text-ink-soft text-sm">{item.note}</span>}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </main>
+</Base>
+
+<style>
+  /* La captura dentro del mismo ">" suave de la escena, con su sombra plana. */
+  .shot {
+    position: relative;
+    aspect-ratio: 1.12;
+    max-width: 520px;
+  }
+  .shot::before,
+  .shot > * {
+    position: absolute;
+    inset: 0 3% 0 0;
+    clip-path: polygon(0 0, 91% 0, 100% 50%, 91% 100%, 0 100%, 6% 50%);
+  }
+  .shot::before {
+    content: '';
+    background: var(--surface);
+    translate: 4px 10px;
+  }
+  .shot img {
+    width: 97%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+</style>
