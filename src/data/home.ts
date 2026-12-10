@@ -69,9 +69,6 @@ const whatsappNumber = (import.meta.env.PUBLIC_WHATSAPP_NUMBER ?? '').replace(/\
 export const whatsappUrl = (text: string) =>
   `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
 
-export const serviceMessage = (serviceName: string) =>
-  `Hola Javier, vengo de tu sitio. Me interesa: ${serviceName}.`;
-
 export const hero = {
   promise: 'Te envío la cotización exacta en 24 horas.',
   whatsapp: 'Escríbeme por WhatsApp',
@@ -91,6 +88,9 @@ export interface ClientProject {
   headline: string;
   description: string;
   imageAlt: string;
+  url?: string;
+  /** Destacado: aparece en la escena Proyectos de la home. El resto, solo en todos los proyectos. */
+  featured?: boolean;
 }
 
 export interface OwnProject {
@@ -101,10 +101,13 @@ export interface OwnProject {
   url?: string;
   /** Nota al margen en grafito, solo si hace falta. */
   note?: string;
+  /** Destacado: aparece en la escena Proyectos de la home. El resto, solo en todos los proyectos. */
+  featured?: boolean;
 }
 
 export const projects = {
   title: 'Sitios que ya están funcionando',
+  allLabel: 'Todos los proyectos',
   clients: {
     title: 'Con clientes',
     items: [
@@ -115,6 +118,8 @@ export const projects = {
         description:
           'Sitio autoadministrable para una empresa de ingeniería: una página clara para presentar sus servicios y recibir contactos, que ellos mismos actualizan.',
         imageAlt: '[captura de DAR Ingeniería]',
+        url: 'https://daringenieria.cl',
+        featured: true,
       },
     ] satisfies ClientProject[],
   },
@@ -139,12 +144,14 @@ export const projects = {
         headline: 'Para saber cómo te tratan en una postulación, antes de postular.',
         url: 'https://greatplacetoapply.vercel.app',
         note: '↑ no prendió, pero está completa y funciona',
+        featured: true,
       },
       {
         id: 'the-verb-project',
         name: 'The Verb Project',
         headline: 'Los verbos irregulares del inglés, como juego y no como lista.',
         url: 'https://theverbproject.vercel.app',
+        featured: true,
       },
     ] satisfies OwnProject[],
   },
@@ -189,57 +196,6 @@ export const processSection = {
   ] satisfies ProcessStep[],
 };
 
-export const studioSection = {
-  title: 'El estudio',
-  intro: 'Soy Javier Urbina Rathgeb, diseñador y desarrollador web.',
-  /** "you are" va marcado en el componente como inglés. */
-  nameBefore: 'UR son mis apellidos. En inglés suena a',
-  nameEnglish: 'you are',
-  nameAfter: ', tú. Las dos cosas, en dos letras.',
-  promise:
-    'Trabajas directo con quien diseña y construye tu sitio, de principio a fin. Sin intermediarios y sin letra chica.',
-};
-
-export interface Question {
-  question: string;
-  answer: string;
-}
-
-export const faqSection = {
-  title: 'Lo que todos preguntan',
-  items: [
-    {
-      question: '¿Cuánto cuesta?',
-      answer:
-        'Depende de cuántas secciones necesitas y si quieres administrarlo tú. Los precios parten en $300.000. Cuéntame tu proyecto y te envío una cotización exacta en 24 horas, sin compromiso.',
-    },
-    {
-      question: '¿Cuánto demora?',
-      answer:
-        'La mayoría de los sitios están listos en 2 a 3 semanas desde que aprobamos la propuesta.',
-    },
-    {
-      question: '¿Puedo editarlo yo?',
-      answer:
-        'Sí. Con un sitio autoadministrable cambias textos, fotos y servicios desde un panel simple, y te enseño a usarlo.',
-    },
-    {
-      question: '¿De quién es el sitio?',
-      answer: 'Tuyo. El dominio y el hosting quedan a tu nombre.',
-    },
-    {
-      question: '¿Qué necesito tener listo?',
-      answer:
-        'Tu logo, los textos básicos de tu negocio y algunas fotos. Si te falta algo, te ayudo a resolverlo.',
-    },
-    {
-      question: '¿Qué pasa después del lanzamiento?',
-      answer:
-        'Tienes 30 días de ajustes incluidos. Después eliges: cambios sueltos cuando los necesites o un plan mensual. Sin amarras.',
-    },
-  ] satisfies Question[],
-};
-
 export const closingSection = {
   title: '¿El siguiente eres tú?',
   /** La frase en español pegada a la firma; también es la etiqueta del campo. */
@@ -274,21 +230,4 @@ export const contactForm = {
   success: 'Listo, recibí tu mensaje. Te respondo en el día.',
   error: 'No se pudo enviar. Inténtalo de nuevo o escríbeme por WhatsApp.',
   preview: 'Esta es una versión de prueba: el formulario aún no envía. Escríbeme por WhatsApp.',
-};
-
-export const footer = {
-  credit: 'UR studio, por Javier Urbina Rathgeb. Santiago, Chile.',
-  links: '[Correo y redes]',
-  agencies: '¿Eres agencia? También trabajo como proveedor.',
-  agenciesLink: 'Escríbeme.',
-};
-
-export const mobileBar = 'Escríbeme por WhatsApp';
-
-/** Qué opción del formulario corresponde a cada servicio del estuche. */
-export const needByService: Record<string, string> = {
-  'new-sites': 'Sitio nuevo',
-  redesigns: 'Rediseño',
-  'self-managed': 'Autoadministrable',
-  custom: 'A medida',
 };

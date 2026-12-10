@@ -1,0 +1,338 @@
+---
+// Escena Contacto: escribes tu palabra y se arma el mensaje; el formulario como segundo estado.
+import { Image } from 'astro:assets';
+import LogoUr from './LogoUr.astro';
+import photo from '../assets/javier.jpg';
+import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from '../data/home';
+---
+
+<section
+  id="contacto"
+  tabindex="-1"
+  class="scene contact items-center! max-md:items-start! max-md:pt-[84px]!"
+  data-contact
+>
+  <div class="in max-w-[1200px]!">
+    <div class="c-wa grid grid-cols-[minmax(0,1fr)_minmax(0,400px)] items-end gap-x-16 gap-y-10 max-md:grid-cols-1 max-md:gap-6">
+      <div>
+        <h2 class="c-sig flex flex-wrap items-end gap-x-[0.22em] gap-y-[0.1em] text-[clamp(52px,8vw,128px)] leading-none font-semibold tracking-[-0.035em]">
+          <span class="sr-only">UR </span>
+          <LogoUr class="text-[0.86em]" studio={false} />
+          <span class="sel c-sel">
+            <input
+              id="c-word"
+              class="c-input"
+              type="text"
+              placeholder="next"
+              maxlength="20"
+              size="4"
+              autocomplete="off"
+              spellcheck="false"
+              lang="en"
+              aria-describedby="c-help"
+              data-word
+            />
+            <span class="c-caret" aria-hidden="true"></span>
+          </span>
+        </h2>
+        <label
+          id="c-help"
+          for="c-word"
+          class="text-surface-strong mt-[18px] block max-w-[34ch] text-[clamp(17px,1.6vw,21px)] max-md:mt-3"
+        >
+          {closingSection.help}
+        </label>
+      </div>
+      <div class="flex flex-col gap-3">
+        <div class="bg-surface text-ink rounded-[18px_18px_18px_4px] px-[18px] py-4">
+          <div class="text-ink-soft mb-2 flex items-center gap-2.5 text-[13px]">
+            <Image
+              src={photo}
+              alt={closingSection.photoAlt}
+              width={48}
+              height={48}
+              densities={[1, 2]}
+              class="size-9 rounded-full object-cover"
+            />
+            <span>{closingSection.previewLabel}</span>
+          </div>
+          <p class="text-[17px] leading-[1.45] wrap-anywhere" aria-live="polite" data-preview>
+            {wordMessage('next')}
+          </p>
+        </div>
+        <a
+          class="pill pill-solid h-12 justify-center"
+          href={whatsappUrl(wordMessage('next'))}
+          target="_blank"
+          rel="noopener"
+          data-wa
+        >
+          {closingSection.button} <span class="tri"></span>
+          <span class="sr-only"> (se abre en otra pestaña)</span>
+        </a>
+        <button
+          class="cursor-pointer border-0 bg-transparent py-1.5 text-left text-sm text-surface-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-select-strong [&_u]:text-paper [&_u]:underline-offset-[3px]"
+          type="button"
+          data-open-form
+          aria-controls="c-form"
+        >
+          {contactForm.title} <u>Usa el formulario</u>
+        </button>
+      </div>
+    </div>
+
+    <div class="c-form mt-14" id="c-form">
+      <div>
+        <h3 class="text-[clamp(26px,3vw,40px)] font-semibold tracking-[-0.03em]">
+          {contactForm.title}
+        </h3>
+        <p class="text-surface-strong mt-1.5">{contactForm.intro}</p>
+        <button
+          class="cursor-pointer border-0 bg-transparent py-1.5 text-left text-sm text-surface-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-select-strong [&_u]:text-paper [&_u]:underline-offset-[3px]"
+          type="button"
+          data-close-form
+        >
+          ¿Mejor por WhatsApp? <u>Vuelve al mensaje</u>
+        </button>
+      </div>
+      <form
+        action={contactForm.endpoint}
+        method="POST"
+        class="grid max-w-[900px] grid-cols-2 gap-3.5 max-md:grid-cols-1 max-md:gap-2.5"
+        data-contact-form
+        data-preview={isPreview ? '' : undefined}
+      >
+        <input type="hidden" name="access_key" value={contactForm.accessKey} />
+        <input type="hidden" name="subject" value={contactForm.subject} />
+        <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off" />
+        <label class="flex flex-col gap-1.5 text-[13px] text-muted">
+          {contactForm.fields.name}
+          <input
+            class="rounded-md border border-line bg-transparent p-3 text-base text-fg"
+            name="name"
+            autocomplete="name"
+            required
+          />
+        </label>
+        <label class="flex flex-col gap-1.5 text-[13px] text-muted">
+          {contactForm.fields.contact}
+          <input
+            class="rounded-md border border-line bg-transparent p-3 text-base text-fg"
+            name="contact"
+            autocomplete="email"
+            required
+          />
+        </label>
+        <label class="flex flex-col gap-1.5 text-[13px] text-muted">
+          {contactForm.fields.need}
+          <select
+            class="rounded-md border border-line bg-transparent p-3 text-base text-fg"
+            name="need"
+          >
+            {contactForm.needOptions.map((o) => (
+              <option>{o}</option>
+            ))}
+          </select>
+        </label>
+        <label class="flex flex-col gap-1.5 text-[13px] text-muted col-span-full">
+          {contactForm.fields.message}
+          <textarea
+            class="rounded-md border border-line bg-transparent p-3 text-base text-fg"
+            name="message"
+            rows="3"
+          ></textarea>
+        </label>
+        <div class="col-span-full mt-1.5 flex flex-wrap gap-2.5">
+          <button class="pill pill-solid" type="submit" data-submit>
+            {contactForm.submit} <span class="tri"></span>
+          </button>
+          <p class="self-center text-sm" role="status" aria-live="polite" data-status></p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { wordMessage, whatsappUrl, contactForm } from '../data/home';
+  document.documentElement.classList.add('js');
+  const box = document.querySelector<HTMLElement>('[data-contact]')!;
+  const input = box.querySelector<HTMLInputElement>('[data-word]')!;
+  const preview = box.querySelector<HTMLElement>('[data-preview]')!;
+  const wa = box.querySelector<HTMLAnchorElement>('[data-wa]')!;
+  const update = () => {
+    const msg = wordMessage(input.value.trim() || 'next');
+    preview.textContent = msg;
+    wa.href = whatsappUrl(msg);
+  };
+  input.addEventListener('focus', () => input.select());
+  input.addEventListener('input', update);
+  update();
+
+  const open = box.querySelector<HTMLButtonElement>('[data-open-form]')!;
+  const close = box.querySelector<HTMLButtonElement>('[data-close-form]')!;
+  open.addEventListener('click', () => {
+    box.classList.add('form-open');
+    box.querySelector<HTMLInputElement>('form input[name="name"]')?.focus();
+  });
+  const back = () => {
+    box.classList.remove('form-open');
+    open.focus();
+  };
+  close.addEventListener('click', back);
+  // Escape también vuelve al mensaje.
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && box.classList.contains('form-open')) back();
+  });
+
+  const form = box.querySelector<HTMLFormElement>('[data-contact-form]')!;
+  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (form.hasAttribute('data-preview') || !contactForm.accessKey) {
+      status.textContent = contactForm.preview;
+      return;
+    }
+    submit.disabled = true;
+    status.textContent = contactForm.sending;
+    try {
+      const r = await fetch(form.action, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new FormData(form),
+      });
+      const j = (await r.json()) as { success?: boolean };
+      if (!r.ok || !j.success) throw new Error();
+      form.reset();
+      status.textContent = contactForm.success;
+    } catch {
+      status.textContent = contactForm.error;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+</script>
+
+<style is:global>
+  /* Contacto es la escena oscura: los roles se invierten. */
+  .contact {
+    --bg: var(--ink);
+    --tx: var(--paper);
+    --mu: var(--surface-strong);
+    --line: color-mix(in srgb, var(--paper) 25%, transparent);
+    color: var(--paper);
+  }
+  .contact input:focus-visible,
+  .contact select:focus-visible,
+  .contact textarea:focus-visible {
+    outline: 2px solid var(--sig);
+    outline-offset: 2px;
+  }
+
+  /* La palabra es un campo dentro del bloque de selección: tocas y escribes encima.
+     Se nota que es campo: línea abajo, sugerencia en itálica y el cursor parpadeando. */
+  .c-sel {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    font-size: 0.66em;
+    padding: 0 0.14em;
+    background: var(--surface-strong);
+    border-bottom: 0.05em dashed var(--ink);
+    transition: background 0.15s;
+  }
+  .c-sel:focus-within {
+    background: var(--select-strong);
+    border-bottom-style: solid;
+    outline: 2px solid var(--paper);
+    outline-offset: 3px;
+  }
+  .c-input {
+    font: inherit;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    padding: 0;
+    min-width: 2ch;
+    max-width: 100%;
+    field-sizing: content;
+    caret-color: var(--ink);
+  }
+  .c-input:focus {
+    outline: none;
+  }
+  .c-input::selection {
+    background: var(--ink);
+    color: var(--select-strong);
+  }
+  .c-input::placeholder {
+    color: color-mix(in srgb, var(--ink) 60%, transparent);
+    font-style: italic;
+    opacity: 1;
+  }
+  .c-caret {
+    width: 0.06em;
+    height: 0.9em;
+    margin-left: 0.04em;
+    background: var(--ink);
+  }
+  .c-sel:focus-within .c-caret {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-scene='contacto'] .c-caret {
+      animation: c-blink 1.1s steps(1) infinite;
+    }
+  }
+  @keyframes c-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* Con JS, el formulario es un segundo estado de la escena, con su propio scroll. */
+  .js .c-form {
+    display: none;
+    margin: 0;
+  }
+  .js [data-contact].form-open .c-wa {
+    display: none;
+  }
+  .js [data-contact].form-open .c-form {
+    display: grid;
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: 32px 64px;
+    align-items: start;
+    max-height: calc(100svh - 200px);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding: 4px;
+  }
+  /* Hasta tablet, título arriba y campos abajo: lado a lado no caben con la rueda. */
+  @media (max-width: 1100px) {
+    .js [data-contact].form-open .c-form {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+  }
+  @media (max-width: 760px) {
+    .js [data-contact].form-open .c-form {
+      max-height: calc(100svh - 230px);
+    }
+  }
+
+  /* Sobre la escena oscura, el logo, el botón de arriba y la rueda se invierten. */
+  html[data-scene='contacto'] .logo-link {
+    color: var(--paper);
+  }
+  html[data-scene='contacto'] .top-cta {
+    visibility: hidden;
+  }
+  html[data-scene='contacto'] .wheel {
+    --tx: var(--paper);
+    --mu: var(--surface-strong);
+    --line: var(--ink-soft);
+  }
+</style>

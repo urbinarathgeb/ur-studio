@@ -1,0 +1,160 @@
+---
+// Lo fijo del escenario: el logo, el botón de arriba y la rueda de escenas.
+import LogoUr from './LogoUr.astro';
+
+interface Props {
+  scenes: { id: string; label: string }[];
+}
+const { scenes } = Astro.props;
+---
+
+<a
+  class="logo-link text-fg fixed top-[18px] left-pad z-20"
+  href="#inicio"
+  aria-label="UR studio, inicio"
+>
+  <LogoUr class="logo" />
+</a>
+<a class="pill pill-solid top-cta fixed top-4 right-pad z-20" href="#contacto" data-jump="4">
+  Escríbeme
+</a>
+
+<nav class="wheel" aria-label="Secciones">
+  <div class="hit" aria-hidden="true"></div>
+  <div class="dial" aria-hidden="true"></div>
+  <ol>
+    {scenes.map((s, i) => (
+      <li style={`--i:${i}`}>
+        <a href={`#${s.id}`} data-jump={i}>
+          {s.label}
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .logo-link :global(.logo) {
+    font-size: 22px;
+  }
+  @media (max-width: 760px) {
+    .logo-link :global(.logo) {
+      font-size: 18px;
+    }
+  }
+  /* La rueda: indica la escena y sirve de navegación; se gira con el dedo o el mouse. */
+  .wheel {
+    --R: 340px;
+    --step: 7.5deg;
+    position: fixed;
+    z-index: 15;
+    left: calc(var(--R) * -2 + 96px);
+    top: 50%;
+    width: calc(var(--R) * 2);
+    height: calc(var(--R) * 2);
+    margin-top: calc(var(--R) * -1);
+    pointer-events: none;
+  }
+  .dial,
+  .wheel ol {
+    position: absolute;
+    inset: 0;
+    transform: rotate(calc(var(--p, 0) * var(--step) * -1));
+  }
+  .dial {
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      from -0.25deg,
+      var(--line) 0 0.5deg,
+      transparent 0.5deg 3deg
+    );
+    mask: radial-gradient(circle, transparent calc(var(--R) - 14px), #000 calc(var(--R) - 13px));
+  }
+  .wheel ol {
+    list-style: none;
+    padding: 0;
+  }
+  .wheel li {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: rotate(calc(var(--i) * var(--step))) translate(calc(var(--R) + 14px), -50%);
+    transform-origin: 0 0;
+  }
+  .wheel a {
+    pointer-events: auto;
+    display: inline-flex;
+    gap: 10px;
+    align-items: baseline;
+    padding: 6px 8px;
+    text-decoration: none;
+    font-size: 17px;
+    color: var(--mu);
+    /* Todas las secciones se leen siempre; la lejanía solo atenúa un poco. */
+    opacity: calc(1 - min(0.35, abs(var(--i) - var(--p, 0)) * 0.1));
+    transition: color 0.2s;
+  }
+  .wheel a[aria-current='true'] {
+    color: var(--tx);
+  }
+  .wheel a:hover {
+    color: var(--tx);
+  }
+
+  .wheel a:focus-visible {
+    outline: 2px solid var(--sig);
+    outline-offset: 2px;
+  }
+  .wheel a[aria-current='true'] {
+    font-weight: 600;
+  }
+  /* Zona para girar la rueda con el dedo o el mouse. */
+  .wheel .hit {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 190px;
+    pointer-events: auto;
+    touch-action: none;
+    cursor: grab;
+  }
+  .wheel a {
+    touch-action: none;
+  }
+  .wheel.dragging .hit {
+    cursor: grabbing;
+  }
+  @media (max-width: 760px) {
+    /* En móvil caben las cinco secciones a la vista: arco plano, etiquetas fijas
+       (centradas en la del medio) y el dial sigue girando con el avance. */
+    .wheel {
+      --R: 560px;
+      --step: 7deg;
+      left: 50%;
+      top: auto;
+      bottom: calc(var(--R) * -2 + 30px);
+      margin: 0 0 0 calc(var(--R) * -1);
+    }
+    .wheel li {
+      transform: rotate(calc(var(--i) * var(--step))) translate(-50%, calc(var(--R) * -1 - 40px));
+    }
+    .wheel .hit {
+      top: auto;
+      right: 0;
+      width: auto;
+      height: 112px;
+    }
+    .wheel ol {
+      transform: rotate(calc(var(--step) * -2));
+    }
+    .wheel a {
+      font-size: 13px;
+      padding: 6px 2px;
+      opacity: 1;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+  }
+</style>
