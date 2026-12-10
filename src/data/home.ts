@@ -5,6 +5,8 @@ export type AccentColor = 'blue' | 'yellow' | 'orange' | 'pink';
 
 export interface Service {
   id: string;
+  /** Cómo lo diría el cliente: con esto elige en Servicios. */
+  situation: string;
   name: string;
   color: AccentColor;
   word: string;
@@ -17,6 +19,7 @@ export interface Service {
 export const services: Service[] = [
   {
     id: 'new-sites',
+    situation: 'Todavía no tengo web',
     name: 'Sitios nuevos',
     color: 'blue',
     word: 'online',
@@ -28,6 +31,7 @@ export const services: Service[] = [
   },
   {
     id: 'redesigns',
+    situation: 'Tengo web, pero nadie me escribe',
     name: 'Rediseños',
     color: 'yellow',
     word: 'visible',
@@ -39,6 +43,7 @@ export const services: Service[] = [
   },
   {
     id: 'self-managed',
+    situation: 'Quiero hacer los cambios yo',
     name: 'Autoadministrables',
     color: 'orange',
     word: 'in control',
@@ -50,6 +55,7 @@ export const services: Service[] = [
   },
   {
     id: 'custom',
+    situation: 'Necesito algo que no existe',
     name: 'A medida',
     color: 'pink',
     word: 'growing',
