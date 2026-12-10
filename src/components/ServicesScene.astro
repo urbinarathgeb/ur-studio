@@ -77,6 +77,27 @@ const message = (situation: string) =>
 </section>
 
 <style is:global>
+  /* Servicios es de noche: papel sobre tinta. El logo, la rueda y el botón de arriba se invierten. */
+  #servicios {
+    --bg: var(--ink);
+    --tx: var(--paper);
+    --mu: var(--surface-strong);
+    --line: color-mix(in srgb, var(--paper) 25%, transparent);
+    color: var(--paper);
+  }
+  html[data-scene='servicios'] .logo-link {
+    color: var(--paper);
+  }
+  html[data-scene='servicios'] .top-cta {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  html[data-scene='servicios'] .wheel {
+    --tx: var(--paper);
+    --mu: var(--surface-strong);
+    --line: var(--ink-soft);
+  }
+
   /* Momento 1: la frase "Hoy, ___" y las opciones que la completan. */
   .svc-q {
     max-width: 22ch;
@@ -138,7 +159,7 @@ const message = (situation: string) =>
   }
   .svc-pick:hover,
   .svc-pick:focus-visible {
-    background: var(--surface-strong);
+    background: color-mix(in srgb, var(--paper) 14%, transparent);
   }
   .svc-pick:focus-visible,
   .svc-back:focus-visible {

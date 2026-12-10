@@ -24,6 +24,65 @@ const { scenes, beats } = Astro.props;
 </script>
 
 <style is:global>
+  /* El ">" del logo, enorme y recortado, detrás del contenido de cada escena. Tono sobre tono,
+     en otra posición en cada una: es el hilo entre escenas. */
+  .scene::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    aspect-ratio: 0.62;
+    height: var(--chev-h, 120vh);
+    left: var(--chev-x);
+    top: var(--chev-y);
+    background: var(--chev, var(--surface));
+    clip-path: polygon(0 0, 34% 0, 100% 50%, 34% 100%, 0 100%, 66% 50%);
+  }
+  /* Inicio: a la derecha, saliendo del borde. */
+  #inicio {
+    --chev-x: 62vw;
+    --chev-y: -10vh;
+  }
+  /* Servicios: grande a la izquierda, casi entero fuera. */
+  #servicios {
+    --chev: color-mix(in srgb, var(--paper) 7%, var(--ink));
+    --chev-h: 150vh;
+    --chev-x: -40vh;
+    --chev-y: -25vh;
+  }
+  /* Proyectos: chico, arriba a la derecha. */
+  #proyectos {
+    --chev-h: 70vh;
+    --chev-x: 80vw;
+    --chev-y: -18vh;
+  }
+  /* Proceso: apuntando hacia el final del recorrido. */
+  #proceso {
+    --chev: var(--surface-strong);
+    --chev-h: 110vh;
+    --chev-x: 70vw;
+    --chev-y: 10vh;
+  }
+  /* Contacto: al fondo, detrás del mensaje. */
+  #contacto {
+    --chev: color-mix(in srgb, var(--paper) 7%, var(--ink));
+    --chev-h: 130vh;
+    --chev-x: 48vw;
+    --chev-y: -15vh;
+  }
+  @media (max-width: 760px) {
+    .scene::before {
+      height: calc(var(--chev-h, 120vh) * 0.7);
+    }
+    #inicio {
+      --chev-x: 55vw;
+    }
+    #proyectos,
+    #proceso {
+      --chev-x: 60vw;
+    }
+  }
+
   /* Escenas: sin JS (o con movimiento reducido) son una página normal, una bajo otra. */
   .scene {
     position: relative;
