@@ -10,3 +10,4 @@ dist
 CLAUDE.local.md
 .idea
 .venv
+.cache
