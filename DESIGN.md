@@ -26,7 +26,7 @@ Paleta verde noche y menta (Figma ur-studio_web, sistema 2080:2). Tokens en `src
 | `border`         | `#BAC6C3` | Líneas y bordes                                   |
 | `link`           | `#2F6E54` | Enlaces                                           |
 
-Las escenas usan roles (`--bg`, `--tx`, `--mu`, `--line`, `--sig`) que apuntan a esos tokens. Sin degradados; la única sombra es la plana de los bloques (excepción por anotar en Decisiones).
+Las escenas usan roles (`--bg`, `--tx`, `--mu`, `--line`, `--sig`) que apuntan a esos tokens. Cada escena tiene su luz: Inicio y Proyectos en papel (las grabaciones son claras), Servicios y Contacto en tinta (de noche), Proceso en menta pálido. Sin degradados; la única sombra es la plana de los bloques (excepción por anotar en Decisiones).
 
 ## Tipografía
 
@@ -42,9 +42,10 @@ Shantell se sirve como instancia fija en `public/fonts/shantell-sans-note.woff2`
 - **Logo** (`LogoUr.astro`): "ur" con el ">" entre la u y la r, más "studio". Exportado de Figma (2080:2 / 2081:159), no se redibuja.
 - **Firma "UR \___"**: el logo seguido de la palabra variable sobre el bloque de selección (`select`), siempre con una frase en español pegada. En el hero, la presentación muestra que UR es "you are"; el cierre usa la misma firma con un campo.
 - **Presentación del hero** (`HeroStory.astro`): guion por scroll, una vez por visita (`sessionStorage`, clave `ur:intro-seen`; `?intro` la repite). "UR studio" → la u y la r viajan a "urbina rathgeb" → a "you are" → vuelven a la firma. Al llegar, la palabra pasa una vez por las cuatro y se queda; recién ahí entran la bajada, las palabras y el botón. La navegación se oculta durante la presentación. "Saltar" la da por vista.
+- **El ">" grande** (`Stage.astro`): el ">" del logo enorme y recortado detrás de cada escena, tono sobre tono y en otra posición en cada una. Da capas sin sombras ni degradados.
 - **Escenario** (`Stage.astro` y `src/scripts/stage.ts`): la pantalla queda fija y el scroll cambia de escena; cada cambio entra detrás de un ">" que barre. Sin JS o con movimiento reducido, página normal.
 - **Rueda** (`SceneNav.astro`): indica la escena y sirve de navegación; se gira con el dedo o el mouse. En móvil baja.
-- **Escenas**: `ServicesScene`, `ProjectsScene` (índice angosto y la grabación dentro de un ">"; destacados aquí, todos en `/proyectos`), `ProcessScene`, `ContactScene` (escribes tu palabra y se arma el mensaje de WhatsApp; el formulario es un segundo estado).
+- **Escenas**: `ServicesScene` ("Hoy, ___": eliges tu situación y aparece la respuesta con precio y WhatsApp), `ProjectsScene` (índice angosto y la grabación dentro de un ">"; destacados aquí, todos en `/proyectos`), `ProcessScene`, `ContactScene` (escribes tu palabra y se arma el mensaje de WhatsApp; el formulario es un segundo estado).
 - **Botón** (`pill`): contorno de tinta; `pill-solid` en tinta llena (en Contacto, al revés).
 - **Foto de Javier** (`src/assets/javier.jpg`): solo en Contacto, junto al mensaje.
 
