@@ -16,11 +16,12 @@ Sitio de UR studio, estudio de diseño y desarrollo web en Santiago, Chile.
 - Astro 5 + Tailwind 4 (vía `@tailwindcss/vite`), desplegado en Vercel. Sin CMS: el contenido vive en el código.
 - **pnpm, nunca npm.** `pnpm dev` (localhost:4321), `pnpm dev:red` (accesible desde otros dispositivos de la red, para probar en el teléfono), `pnpm build`, `pnpm preview`. Los builds permitidos están en `pnpm-workspace.yaml`.
 - Componentes propios sobre el sistema de marca. Nada de librerías de componentes genéricas.
-- Estructura: `src/pages`, `src/layouts`, `src/components`, `src/data` (contenido), `src/styles/global.css` (tokens en `@theme`).
+- Estructura: `src/pages` (home e `/proyectos`), `src/layouts/Base.astro` (meta, SEO, modo prueba), `src/components` (una escena por componente, más `Stage`, `HeroStory`, `SceneNav` y `LogoUr`), `src/scripts/stage.ts` (escenario y rueda), `src/data` (contenido) y `src/styles/global.css` (tokens, base y utilidades propias).
+- Estilos: Tailwind para lo estático, CSS propio dentro del componente para los mecanismos (ver `DESIGN.md`, Estilos). Tailwind sin su reset (preflight).
 - Calidad de código: TypeScript estricto (`astro/tsconfigs/strictest`), ESLint (Astro + jsx-a11y estricto), Prettier (plugins Astro y Tailwind), `.editorconfig`. **`pnpm check`** corre `astro check`, ESLint y Prettier; se corre al cerrar cada sección y debe quedar en cero. `pnpm format` formatea. Sin ganchos de pre-commit.
 - TypeScript 6 fijo: `astro check` aún no soporta TypeScript 7.
-- Fuentes servidas desde el sitio, sin Google Fonts: Parkinsans y Space Mono vía Fontsource; Shantell es una instancia propia en `public/fonts/shantell-sans-note.woff2` (INFM 25, BNCE 0, wght 340, latín), generada con `fonttools varLib.instancer` desde `@fontsource-variable/shantell-sans` (`latin-full-italic`).
-- Interacción con scripts propios de Astro, sin frameworks. El estuche emite el evento `ur:service` para que otras secciones reaccionen.
+- Fuentes servidas desde el sitio, sin Google Fonts: Parkinsans vía Fontsource; Shantell es una instancia propia en `public/fonts/shantell-sans-note.woff2` (INFM 25, BNCE 0, wght 340, latín), generada con `fonttools varLib.instancer` desde `@fontsource-variable/shantell-sans` (`latin-full-italic`).
+- Interacción con scripts propios de Astro, sin frameworks. La presentación del hero se ve una vez por visita; `?intro` en la dirección la repite.
 - Formulario: Web3Forms (sin servidor; la clave de acceso es pública por diseño). Antispam con honeypot, sin captcha. Debe funcionar sin JavaScript.
 - Variables de entorno públicas en `.env.example` (tipadas en `src/env.d.ts`): `PUBLIC_PREVIEW=true` marca la versión de prueba (el formulario avisa en vez de enviar y el sitio no se indexa); `PUBLIC_WEB3FORMS_KEY`, `PUBLIC_WHATSAPP_NUMBER` y `PUBLIC_SITE_URL` se cargan en Vercel.
 - Imagen para compartir (`public/og.png`) generada con `scripts/og.py` (texto en trazos con fonttools); favicon desde el ícono del Figma de marca.
