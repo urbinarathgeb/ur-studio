@@ -1,0 +1,30 @@
+---
+// Escena Proceso.
+import { processSection } from '../data/home';
+---
+
+<section id="proceso" tabindex="-1" class="scene">
+  <div class="in">
+    <h2 class="title">{processSection.title}</h2>
+    <ol class="border-line mt-10 grid list-none grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-y-5 border-t p-0 max-md:mt-6 max-md:grid-cols-1">
+      {processSection.steps.map((st, i) => (
+        <li class="max-md:border-line flex flex-col gap-2.5 pt-4 pr-4 text-sm leading-[1.4] max-md:flex-row max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1 max-md:border-b max-md:px-0 max-md:py-2.5">
+          <span class:list={['label', i === 1 ? 'text-fg' : 'text-muted']}>{i + 1} de 5</span>
+          <b class="mt-[18px] text-lg font-[650] max-md:m-0 max-md:text-base">{st.title}</b>
+          <span class="text-muted max-md:hidden">{st.description}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  /* Proceso sobre menta pálido: el recorrido de trabajo tiene su propio fondo. */
+  #proceso {
+    --bg: var(--surface);
+    --line: var(--surface-strong);
+  }
+  html[data-scene='proceso'] .wheel {
+    --line: var(--surface-strong);
+  }
+</style>

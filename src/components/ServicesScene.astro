@@ -1,0 +1,246 @@
+---
+// Escena Servicios: primero eliges tu situación; después, la respuesta clara de lo que hago.
+import { services, whatsappUrl } from '../data/home';
+
+const message = (situation: string) =>
+  `Hola Javier, te escribo desde tu web. ${situation}. ¿Conversamos?`;
+---
+
+<section id="servicios" tabindex="-1" class="scene">
+  <div class="in svc" data-view="choose">
+    <!-- Momento 1: completas la frase con tu situación. -->
+    <div class="svc-choose">
+      <p class="title svc-q" aria-hidden="true">
+        Hoy,{' '}
+        <span class="svc-blank">
+          <span class="svc-fill"></span>
+        </span>
+      </p>
+      <p class="label text-muted mt-8" id="svc-q">
+        Elige una para completar la frase:
+      </p>
+      <ul class="svc-options mt-3 flex list-none flex-wrap gap-2 p-0" aria-labelledby="svc-q">
+        {services.map((s) => (
+          <li>
+            <button
+              class="svc-pick"
+              type="button"
+              data-svc={s.id}
+              data-fill={s.situation[0]!.toLowerCase() + s.situation.slice(1)}
+            >
+              {s.situation[0]!.toLowerCase() + s.situation.slice(1)}
+            </button>
+            <p class="svc-static text-muted mt-1">
+              {s.name}, desde {s.fromPrice}. {s.summary}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- Momento 2: la respuesta para la situación elegida. -->
+    {services.map((s) => (
+      <div class="svc-answer" data-svc={s.id}>
+        <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <button class="svc-back label" type="button">
+            Otra situación
+          </button>
+        </div>
+        <p class="svc-said mt-5">
+          Hoy,{' '}
+          <span class="svc-said-fill">{s.situation[0]!.toLowerCase() + s.situation.slice(1)}</span>
+        </p>
+        <h3 class="title mt-6">{s.phrase}</h3>
+        <div class="mt-8 grid gap-x-16 gap-y-6 md:grid-cols-[1.4fr_1fr]">
+          <div>
+            <p class="label text-muted">{s.name}</p>
+            <p class="mt-2 max-w-[44ch] text-[clamp(17px,1.5vw,21px)] leading-snug">{s.summary}</p>
+          </div>
+          <div class="border-line md:border-l md:pl-8">
+            <p class="text-[clamp(24px,2.4vw,34px)] font-semibold tracking-[-0.02em]">
+              desde {s.fromPrice}
+            </p>
+            <p class="text-muted mt-1">{s.note[0]!.toUpperCase() + s.note.slice(1)}.</p>
+            <a
+              class="pill pill-solid mt-5"
+              href={whatsappUrl(message(s.situation))}
+              target="_blank"
+              rel="noopener"
+            >
+              Escríbeme por WhatsApp <span class="tri" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style is:global>
+  /* Momento 1: la frase "Hoy, ___" y las opciones que la completan. */
+  .svc-q {
+    max-width: 22ch;
+  }
+  /* El espacio vacío: una línea por llenar; se completa eligiendo una opción, no escribiendo. */
+  .svc-q {
+    line-height: 1.12;
+  }
+  .svc-blank {
+    display: inline-block;
+    width: 3.6em;
+    height: 0.9em;
+    border-bottom: 0.07em solid var(--tx);
+    /* La línea va bajo la letra, donde se apoyaría lo escrito. */
+    vertical-align: -0.16em;
+  }
+  /* Espacio reservado para la frase completa: al llenarse no empuja las opciones. */
+  .js .svc-q {
+    min-height: calc(3 * 1.12em);
+  }
+  @media (max-width: 760px) {
+    .js .svc-q {
+      min-height: calc(4 * 1.12em);
+    }
+  }
+  /* Al elegir, la frase se completa con el bloque de selección, línea por línea. */
+  .svc-blank:has(.svc-fill:not(:empty)) {
+    display: inline;
+    width: auto;
+    height: auto;
+    border: 0;
+  }
+  /* La frase que elegiste se queda arriba de la respuesta, para leerla con calma. */
+  .svc-said {
+    font-size: clamp(22px, 2.4vw, 34px);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+  .svc-said-fill,
+  .svc-fill:not(:empty) {
+    background: var(--select-strong);
+    color: var(--ink);
+    padding: 0 0.1em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .svc-pick {
+    font: inherit;
+    font-size: clamp(16px, 1.4vw, 19px);
+    font-weight: 500;
+    color: var(--tx);
+    background: none;
+    border: 1.5px solid var(--tx);
+    border-radius: 999px;
+    padding: 0.5em 1em;
+    cursor: pointer;
+    text-align: left;
+  }
+  .svc-pick:hover,
+  .svc-pick:focus-visible {
+    background: var(--surface-strong);
+  }
+  .svc-pick:focus-visible,
+  .svc-back:focus-visible {
+    outline: 2px solid var(--sig);
+    outline-offset: 2px;
+  }
+  .svc-back {
+    font: inherit;
+    font-size: 15px;
+    color: var(--tx);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .svc-back::before {
+    content: '‹ ';
+  }
+
+  /* Sin JS: la frase no se completa; se ve la lista con cada servicio. */
+  .svc-q {
+    display: none;
+  }
+  .js .svc-q {
+    display: block;
+  }
+  /* Sin JS: lista con la información de cada servicio. Con JS: dos momentos. */
+  .svc-answer {
+    display: none;
+  }
+  .js .svc-static {
+    display: none;
+  }
+  .js .svc[data-view='detail'] .svc-choose {
+    display: none;
+  }
+  .js .svc-answer.on {
+    display: block;
+  }
+  /* La respuesta entra suave: aparece y sube unos pocos píxeles. */
+  @media (prefers-reduced-motion: no-preference) {
+    .js .svc-answer.on {
+      animation: svc-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+  @keyframes svc-in {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+</style>
+
+<script>
+  const scene = document.querySelector<HTMLElement>('#servicios')!;
+  const wrap = scene.querySelector<HTMLElement>('.svc')!;
+  const answers = [...scene.querySelectorAll<HTMLElement>('.svc-answer')];
+  const fill = scene.querySelector<HTMLElement>('.svc-fill')!;
+  let last: HTMLButtonElement | undefined;
+  let busy = false;
+
+  // Al elegir una situación, la escena pasa a su respuesta.
+  for (const pick of scene.querySelectorAll<HTMLButtonElement>('.svc-pick')) {
+    // Primero la frase se completa con lo que elegiste; un instante después, la respuesta.
+    // Con mouse o teclado, la frase se completa al pasar por una opción.
+    const preview = () => {
+      if (!busy) fill.textContent = pick.dataset['fill']!;
+    };
+    const clear = () => {
+      if (!busy) fill.textContent = '';
+    };
+    if (matchMedia('(hover: hover)').matches) {
+      pick.addEventListener('pointerenter', preview);
+      pick.addEventListener('pointerleave', clear);
+    }
+    pick.addEventListener('focus', preview);
+    pick.addEventListener('blur', clear);
+    pick.addEventListener('click', () => {
+      if (busy) return;
+      busy = true;
+      last = pick;
+      fill.textContent = pick.dataset['fill']!;
+      window.setTimeout(() => {
+        busy = false;
+        for (const a of answers) a.classList.toggle('on', a.dataset['svc'] === pick.dataset['svc']);
+        wrap.dataset['view'] = 'detail';
+        scene
+          .querySelector<HTMLElement>('.svc-answer.on .svc-back')
+          ?.focus({ preventScroll: true });
+      }, 550);
+    });
+  }
+  const goBack = () => {
+    wrap.dataset['view'] = 'choose';
+    fill.textContent = '';
+    for (const a of answers) a.classList.remove('on');
+    last?.focus();
+  };
+  for (const b of scene.querySelectorAll('.svc-back')) b.addEventListener('click', goBack);
+  scene.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && wrap.dataset['view'] === 'detail') goBack();
+  });
+</script>

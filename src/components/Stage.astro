@@ -1,0 +1,154 @@
+---
+// El escenario: la pantalla queda fija y el scroll elige la escena (src/scripts/stage.ts).
+// Los puntos de encaje marcan cada escena; los del guion del hero no encajan.
+interface Props {
+  scenes: number;
+  beats: number;
+}
+const { scenes, beats } = Astro.props;
+---
+
+<main class="track" style={`--n:${scenes + beats}`}>
+  <div class="snaps" aria-hidden="true">
+    {Array.from({ length: scenes + beats }, (_, j) => (
+      <span data-free={j > 0 && j < beats ? '' : undefined} />
+    ))}
+  </div>
+  <div class="stage">
+    <slot />
+  </div>
+</main>
+
+<script>
+  import '../scripts/stage';
+</script>
+
+<style is:global>
+  /* Escenas: sin JS (o con movimiento reducido) son una página normal, una bajo otra. */
+  .scene {
+    position: relative;
+    min-height: 100svh;
+    padding: 96px var(--pad) 120px calc(var(--pad) + var(--wheel-space, 0px));
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .scene:focus {
+    outline: none;
+  }
+  .in {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1100px;
+  }
+  @media (max-width: 760px) {
+    .scene {
+      padding-bottom: 130px;
+      padding-top: 80px;
+    }
+  }
+
+  /* Escenario fijo (con JS y movimiento permitido). */
+  html.staged {
+    scroll-snap-type: y mandatory;
+  }
+  .snaps {
+    display: none;
+  }
+  .staged .track {
+    position: relative;
+    height: calc(var(--n) * 100svh);
+  }
+  .staged .snaps {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .staged .snaps span {
+    display: block;
+    height: 100svh;
+    scroll-snap-align: start;
+  }
+  .staged .stage {
+    position: sticky;
+    top: 0;
+    /* dvh: en Safari de iPhone la escena sigue al alto visible real (con la barra del navegador
+       escondida o no); con svh quedaba un hueco sobre la rueda, que va fija abajo. */
+    height: 100svh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .staged .scene {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    visibility: hidden;
+  }
+  .staged .scene[data-state='on'],
+  .staged .scene[data-state='under'],
+  .staged .scene[data-state='over'] {
+    visibility: visible;
+  }
+  /* La escena que queda debajo se corre hacia el lado contrario y se oscurece. */
+  .staged .scene[data-state='under'] {
+    /* Se agranda hacia el lado contrario en vez de correrse: correrla dejaba
+       un borde del escenario al descubierto (se notaba al salir de Contacto). */
+    transform: scale(calc(1 + var(--r) * 0.05));
+    transform-origin: var(--ox) 50%;
+    filter: brightness(calc(1 - var(--r) * 0.6));
+  }
+  [data-dir='fwd'] {
+    --ox: 100%;
+    --sx: 80px;
+  }
+  [data-dir='back'] {
+    --ox: 0%;
+    --sx: -80px;
+  }
+  /* Hacia adelante, la escena entra detrás de un ">" que barre de izquierda a derecha;
+     hacia atrás, detrás de un "<" que barre de derecha a izquierda. Con una franja de señal adelante. */
+  .staged .scene[data-state='over'] {
+    z-index: 2;
+  }
+  [data-dir='fwd'] .scene[data-state='over'],
+  [data-dir='fwd'] .stage::after {
+    --e: calc(var(--r) * 118% - 18% + var(--lead, 0%));
+    clip-path: polygon(0 0, var(--e) 0, calc(var(--e) + 14%) 50%, var(--e) 100%, 0 100%);
+  }
+  [data-dir='back'] .scene[data-state='over'],
+  [data-dir='back'] .stage::after {
+    --e: calc(118% - var(--r) * 118% - var(--lead, 0%));
+    clip-path: polygon(var(--e) 0, 100% 0, 100% 100%, var(--e) 100%, calc(var(--e) - 14%) 50%);
+  }
+  .staged .scene[data-state='over'] .in {
+    transform: translateX(calc((1 - var(--r)) * var(--sx)));
+  }
+  .staged .stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--sig);
+    --lead: 1.2%;
+    visibility: var(--wipe, hidden);
+    pointer-events: none;
+  }
+
+  .staged .snaps span {
+    scroll-snap-stop: always;
+  }
+  .staged .snaps span[data-free] {
+    scroll-snap-align: none;
+  }
+  /* Presentación ya vista: sus puntos de encaje salen. */
+  .staged .snaps span[hidden] {
+    display: none;
+  }
+  /* Dentro del guion del hero no hay encaje (lo apaga HeroStory mientras estás ahí). */
+  html.staged[data-free-scroll] {
+    scroll-snap-type: none;
+  }
+</style>

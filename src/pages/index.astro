@@ -1,26 +1,33 @@
 ---
+// Home. La pantalla queda fija y el scroll cambia de escena; la rueda indica dónde estás y
+// sirve de navegación. Sin JS o con movimiento reducido, se ve como una página normal.
 import Base from '../layouts/Base.astro';
-import Header from '../components/Header.astro';
-import Hero from '../components/Hero.astro';
-import Projects from '../components/Projects.astro';
-import Process from '../components/Process.astro';
-import Studio from '../components/Studio.astro';
-import Faq from '../components/Faq.astro';
-import Closing from '../components/Closing.astro';
-import Footer from '../components/Footer.astro';
-import MobileBar from '../components/MobileBar.astro';
+import SceneNav from '../components/SceneNav.astro';
+import Stage from '../components/Stage.astro';
+import HeroStory from '../components/HeroStory.astro';
+import ServicesScene from '../components/ServicesScene.astro';
+import ProjectsScene from '../components/ProjectsScene.astro';
+import ProcessScene from '../components/ProcessScene.astro';
+import ContactScene from '../components/ContactScene.astro';
+
+const scenes = [
+  { id: 'inicio', label: 'Inicio' },
+  { id: 'servicios', label: 'Servicios' },
+  { id: 'proyectos', label: 'Proyectos' },
+  { id: 'proceso', label: 'Proceso' },
+  { id: 'contacto', label: 'Contacto' },
+];
+// Largo de la presentación del hero, en pantallas de scroll.
+const HERO_BEATS = 3;
 ---
 
 <Base>
-  <Header />
-  <main>
-    <Hero />
-    <Projects />
-    <Process />
-    <Studio />
-    <Faq />
-    <Closing />
-  </main>
-  <Footer />
-  <MobileBar />
+  <SceneNav scenes={scenes} />
+  <Stage scenes={scenes.length} beats={HERO_BEATS}>
+    <HeroStory beats={HERO_BEATS} />
+    <ServicesScene />
+    <ProjectsScene />
+    <ProcessScene />
+    <ContactScene />
+  </Stage>
 </Base>

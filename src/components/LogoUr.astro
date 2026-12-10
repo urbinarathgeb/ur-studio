@@ -1,0 +1,44 @@
+---
+// Logo "ur" + studio: proporciones del componente Figma 2081:21 (marca 56 px, studio 89,4 px, separación 11 px, base alineada).
+// Logo "ur" (Unbounded Black con el ">" entre la u y la r). Exportado de Figma, sistemas 2080:2 / 2081:159.
+interface Props {
+  class?: string;
+  studio?: boolean;
+}
+const { class: cls, studio = true } = Astro.props;
+---
+
+<span class:list={['logo-ur', cls]}>
+  <svg viewBox="0 0 404 192" aria-hidden="true" focusable="false">
+    <path
+      fill="currentColor"
+      d="M79.9759 96.2813C79.976 106.147 82.496 113.81 87.5338 119.267C92.7816 124.725 100.13 127.452 109.575 127.452C116.922 127.452 122.904 126.193 127.522 123.674C132.35 120.946 135.919 116.957 138.228 111.709C140.747 106.252 142.005 99.6382 142.005 91.8714V5.5994H197.509L254.569 108.984L198.412 186.718H154.61V186.648H154.6L149.063 152.745C149.019 152.815 148.978 152.887 148.934 152.956C140.747 165.971 130.775 175.734 119.019 182.241C107.475 188.748 94.8789 192 81.2351 192C64.2329 192 49.6441 188.538 37.4695 181.611C25.2946 174.474 15.954 164.607 9.44673 152.012C3.1495 139.208 0.000107885 124.409 0 107.617V5.5994H79.9759V96.2813Z"
+    ></path>
+    <path
+      fill="currentColor"
+      d="M382.346 0C385.495 0 388.749 0.209777 392.107 0.62961C395.466 0.83952 399.14 1.25909 403.128 1.88883V69.5874C395.991 68.3279 389.588 67.4862 383.92 67.0663C378.253 66.4367 373.215 66.1219 368.807 66.1219C360.83 66.122 353.377 67.593 346.45 70.5318C339.524 73.2607 333.856 78.2984 329.448 85.645C325.25 92.9918 323.152 103.487 323.152 117.131V186.718H253.717L270.562 108.984L253.446 5.5994H310.547V5.66649H312.446L320.185 51.8731C322.971 44.0983 326.269 36.987 330.078 30.5412C335.536 21.0955 342.464 13.6451 350.86 8.18751C359.257 2.72989 369.751 8.01693e-05 382.346 0Z"
+    ></path>
+  </svg>
+  {studio && <span class="logo-ur-studio">studio</span>}
+</span>
+
+<style>
+  .logo-ur {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.2em;
+    line-height: 1;
+  }
+  svg {
+    height: 1em;
+    width: auto;
+    display: block;
+  }
+  .logo-ur-studio {
+    font-family: 'Parkinsans Variable', sans-serif;
+    font-weight: 400;
+    font-size: 1.6em;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+</style>

@@ -1,0 +1,738 @@
+---
+// Escena Proyectos: un índice angosto y la grabación del proyecto elegido.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { projects } from '../data/home';
+
+// Proyectos en el estante: primero los de clientes, después los del estudio.
+// Material de cada proyecto: una grabación de escritorio y una del celular (en public/proyectos).
+interface CaseMedia {
+  desktopVideo?: { src: string; poster: string };
+  mobileVideo?: { src: string; poster: string };
+  desktopImage?: ImageMetadata;
+}
+// Cortes generados con scripts/video (public/proyectos/<id>-escritorio.mp4 y <id>-movil.mp4).
+const withCuts = (id: string): CaseMedia => ({
+  desktopVideo: {
+    src: `/proyectos/${id}-escritorio.mp4`,
+    poster: `/proyectos/${id}-escritorio.jpg`,
+  },
+  mobileVideo: { src: `/proyectos/${id}-movil.mp4`, poster: `/proyectos/${id}-movil.jpg` },
+});
+const mediaById: Record<string, CaseMedia> = {
+  dar: withCuts('dar'),
+  'the-verb-project': withCuts('the-verb-project'),
+  'great-place-to-apply': withCuts('great-place-to-apply'),
+};
+const projectCount = projects.clients.items.length + projects.own.items.length;
+const shelf = [
+  ...projects.clients.items.map((p) => ({
+    id: p.id,
+    name: p.name,
+    headline: p.headline,
+    kind: 'Con cliente',
+    group: 'client',
+    url: p.url,
+    note: undefined as string | undefined,
+    featured: p.featured ?? false,
+  })),
+  ...projects.own.items.map((p) => ({
+    id: p.id,
+    name: p.name,
+    headline: p.headline,
+    kind: 'Del estudio',
+    group: 'lab',
+    url: p.url,
+    note: p.note,
+    featured: p.featured ?? false,
+  })),
+]
+  // La escena muestra solo los destacados; todos están en /proyectos.
+  .filter((p) => p.featured)
+  .map((p, i, all) => ({
+    ...p,
+    media: mediaById[p.id] ?? {},
+    imageAlt: `[captura de ${p.name}]`,
+    // La primera de cada grupo lleva el rótulo del grupo antes.
+    lead: i === 0 || all[i - 1]?.group !== p.group,
+  }));
+---
+
+<section id="proyectos" tabindex="-1" class="scene work" data-cases>
+  {/* Un solo encuadre por proyecto: la grabación de escritorio en pantallas grandes, la del celular en móvil. */}
+  <div class="pj-frames">
+    {shelf.map((item, i) => (
+      <article
+        class:list={['pj-frame', `pj-${item.group}`]}
+        id={`case-${item.id}`}
+        data-open={i === 0 ? '' : undefined}
+        aria-labelledby={`case-title-${item.id}`}
+        tabindex="-1"
+      >
+        <div class="pj-media">
+          {item.media.desktopVideo ? (
+            <video
+              class="pj-desk"
+              muted
+              loop
+              playsinline
+              preload="none"
+              poster={item.media.desktopVideo.poster}
+              src={item.media.desktopVideo.src}
+              aria-label={`${item.name} en escritorio`}
+            />
+          ) : item.media.desktopImage ? (
+            <Image
+              class="pj-desk"
+              src={item.media.desktopImage}
+              alt={`${item.name} en escritorio`}
+              widths={[800, 1400]}
+              sizes="70vw"
+            />
+          ) : (
+            <div class="pj-desk pj-empty">[grabación de {item.name} en escritorio]</div>
+          )}
+          {item.media.mobileVideo ? (
+            <video
+              class="pj-phone"
+              muted
+              loop
+              playsinline
+              preload="none"
+              poster={item.media.mobileVideo.poster}
+              src={item.media.mobileVideo.src}
+              aria-label={`${item.name} en el celular`}
+            />
+          ) : (
+            <div class="pj-phone pj-empty">[grabación de {item.name} en el celular]</div>
+          )}
+        </div>
+        <div class="pj-text">
+          <h3 id={`case-title-${item.id}`}>{item.headline}</h3>
+          <p class="pj-meta">
+            {item.url && (
+              <a href={item.url} target="_blank" rel="noopener">
+                Ver sitio
+                <span class="sr-only"> de {item.name} (se abre en otra pestaña)</span>
+              </a>
+            )}
+            {item.note && <span class="pj-note">{item.note}</span>}
+          </p>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  {/* En móvil el titular va bajo el video, nunca encima (en escritorio va sobre el encuadre). */}
+  <div class="pj-captions">
+    {shelf.map((item, i) => (
+      <div class:list={['pj-caption', `pj-${item.group}`]} hidden={i !== 0} data-caption>
+        <p class="pj-caption-title">{item.headline}</p>
+        {item.url && (
+          <a href={item.url} target="_blank" rel="noopener">
+            Ver sitio
+            <span class="sr-only"> de {item.name} (se abre en otra pestaña)</span>
+          </a>
+        )}
+      </div>
+    ))}
+  </div>
+  <div class="pj-bar">
+    <button class="pj-step" type="button" aria-label="Proyecto anterior" data-step="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15 5l-7 7 7 7" />
+      </svg>
+    </button>
+    <button
+      class="pj-bar-open"
+      type="button"
+      aria-expanded="false"
+      aria-controls="pj-index"
+      data-bar
+    >
+      <span class="pj-bar-name" data-bar-name>
+        {shelf[0]!.name}
+      </span>
+      <span class="pj-bar-count" data-bar-count>
+        1 de {shelf.length}
+      </span>
+      <span class="sr-only">, ver todos los proyectos</span>
+    </button>
+    <button class="pj-step" type="button" aria-label="Proyecto siguiente" data-step="1">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  </div>
+  <nav class="pj-list" id="pj-index" aria-label="Proyectos">
+    <button class="pj-close" type="button" data-close>
+      Cerrar
+    </button>
+    <ul>
+      {shelf.map((item, i) => (
+        <>
+          {item.lead && (
+            <li class="pj-group">
+              {item.group === 'client' ? 'Con clientes' : 'Del estudio, proyectos propios'}
+            </li>
+          )}
+          <li>
+            <button
+              class="pj-tab"
+              type="button"
+              aria-controls={`case-${item.id}`}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+            >
+              <span>{item.name}</span>
+            </button>
+          </li>
+        </>
+      ))}
+    </ul>
+    {projectCount > shelf.length && (
+      <a class="pj-all" href="/proyectos">
+        {projects.allLabel} ({projectCount})
+      </a>
+    )}
+  </nav>
+</section>
+
+<script>
+  // Proyectos: elegir un nombre (o "<" ">") cambia el encuadre con el ">" de las escenas.
+  // Los videos solo corren en el proyecto abierto, con la escena en pantalla y si se permite movimiento.
+  const casesScene = document.querySelector<HTMLElement>('[data-cases]');
+  if (casesScene) {
+    const frames = [...casesScene.querySelectorAll<HTMLElement>('.pj-frame')];
+    const tabs = [...casesScene.querySelectorAll<HTMLButtonElement>('.pj-tab')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let current = 0;
+    // Móvil: el encuadre termina sobre el índice, que puede ocupar más o menos líneas.
+    const list = casesScene.querySelector<HTMLElement>('.pj-list')!;
+    const captions = [...casesScene.querySelectorAll<HTMLElement>('[data-caption]')];
+    // Prueba móvil 1: la barra con el proyecto actual abre el índice como hoja.
+    const bar = casesScene.querySelector<HTMLButtonElement>('[data-bar]')!;
+    const barName = casesScene.querySelector<HTMLElement>('[data-bar-name]')!;
+    const barCount = casesScene.querySelector<HTMLElement>('[data-bar-count]')!;
+    const expand = (open: boolean) => {
+      list.toggleAttribute('data-expanded', open);
+      bar.setAttribute('aria-expanded', String(open));
+      if (open) list.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+      else bar.focus();
+    };
+    bar.addEventListener('click', () => expand(true));
+    casesScene
+      .querySelectorAll<HTMLElement>('[data-step]')
+      .forEach((b) =>
+        b.addEventListener('click', () =>
+          show((current + Number(b.dataset['step']) + tabs.length) % tabs.length),
+        ),
+      );
+    casesScene.querySelector('[data-close]')!.addEventListener('click', () => expand(false));
+    list.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && list.hasAttribute('data-expanded')) expand(false);
+    });
+    // Móvil: el video termina donde empieza el titular.
+    const measureFoot = () => {
+      const caption = captions[current];
+      if (!caption || caption.offsetParent === null) return;
+      const top = caption.getBoundingClientRect().top;
+      const bottom = casesScene.getBoundingClientRect().bottom;
+      if (bottom > top) casesScene.style.setProperty('--pj-foot', `${Math.round(bottom - top)}px`);
+    };
+    addEventListener('resize', measureFoot);
+    measureFoot();
+    const syncVideos = () => {
+      const active = document.documentElement.dataset.scene === 'proyectos' && !still.matches;
+      frames.forEach((f, j) =>
+        f.querySelectorAll('video').forEach((v) => {
+          if (active && j === current && v.offsetParent !== null) void v.play().catch(() => {});
+          else v.pause();
+        }),
+      );
+    };
+    const show = (i: number) => {
+      if (i === current) return;
+      const prev = frames[current]!;
+      prev.classList.add('leaving');
+      prev.removeAttribute('data-open');
+      frames[i]!.setAttribute('data-open', '');
+      window.setTimeout(() => prev.classList.remove('leaving'), 700);
+      tabs.forEach((t, j) => t.setAttribute('aria-pressed', String(j === i)));
+      current = i;
+      captions.forEach((c, j) => (c.hidden = j !== i));
+      barName.textContent = tabs[i]!.textContent!.trim();
+      barCount.textContent = `${i + 1} de ${tabs.length}`;
+      measureFoot();
+      syncVideos();
+    };
+    // En tablet vertical el encuadre se abre bajo el nombre elegido.
+    const small = matchMedia(
+      '(min-width: 761px) and (max-width: 1100px) and (orientation: portrait)',
+    );
+    const place = () => {
+      if (!small.matches) {
+        casesScene.style.removeProperty('--frame-top');
+        return;
+      }
+      const list = casesScene.querySelector<HTMLElement>('.pj-list')!;
+      const li = tabs[current]!.closest('li')!;
+      const top = list.offsetTop + li.offsetTop + tabs[current]!.offsetHeight + 6;
+      casesScene.style.setProperty('--frame-top', `${top}px`);
+    };
+    tabs.forEach((t, i) =>
+      t.addEventListener('click', () => {
+        show(i);
+        place();
+        // En móvil, elegir cierra el índice.
+        if (list.hasAttribute('data-expanded')) expand(false);
+      }),
+    );
+    // Deslizar hacia el lado sobre la grabación: el anterior o el siguiente.
+    let startX = 0;
+    let startY = 0;
+    const framesBox = casesScene.querySelector<HTMLElement>('.pj-frames')!;
+    framesBox.addEventListener(
+      'touchstart',
+      (e) => {
+        startX = e.touches[0]!.clientX;
+        startY = e.touches[0]!.clientY;
+      },
+      { passive: true },
+    );
+    framesBox.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0]!.clientX - startX;
+      const dy = e.changedTouches[0]!.clientY - startY;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      show((current + (dx < 0 ? 1 : -1) + tabs.length) % tabs.length);
+    });
+    small.addEventListener('change', place);
+    place();
+    new MutationObserver(syncVideos).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-scene'],
+    });
+    still.addEventListener('change', syncVideos);
+  }
+</script>
+
+<style is:global>
+  /* Proyectos es casi todo mecanismo: el encuadre con forma de ">" y tres acomodos (escritorio,
+     tablet vertical y móvil con barra y hoja), así que su CSS vive acá entero. */
+  .work {
+    --index-w: clamp(190px, 17vw, 260px);
+    padding: 0;
+    display: block;
+  }
+  .pj-frames {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--pad) + var(--wheel-space) + var(--index-w) + 24px);
+    right: 0;
+  }
+  .pj-frame {
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    clip-path: polygon(0 0, -16% 0, 0 50%, -16% 100%, 0 100%);
+    visibility: hidden;
+    overflow: hidden;
+  }
+  .pj-frame:focus {
+    outline: none;
+  }
+  .pj-frame[data-open],
+  .pj-frame.leaving {
+    visibility: inherit;
+    clip-path: polygon(0 0, 116% 0, 132% 50%, 116% 100%, 0 100%);
+  }
+  .pj-frame[data-open] {
+    z-index: 2;
+    transition: clip-path 0.65s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  .pj-frame.leaving {
+    z-index: 1;
+  }
+  /* La grabación dentro de un ">" suave: muesca y punta cortas, para que el sitio se vea casi entero.
+     Detrás, la misma forma en menta pálido y corrida hacia abajo: una sombra plana, sin desenfoque, que marca el borde aunque el sitio sea blanco. */
+  .pj-frame {
+    --pj-shape: polygon(0 0, 91% 0, 100% 50%, 91% 100%, 0 100%, 6% 50%);
+  }
+  .pj-frame::before,
+  .pj-media {
+    position: absolute;
+    top: 7%;
+    bottom: 7%;
+    left: 0;
+    right: 3%;
+    clip-path: var(--pj-shape);
+  }
+  .pj-frame::before {
+    content: '';
+    background: var(--surface);
+    translate: 6px 16px;
+  }
+  .pj-media {
+    overflow: hidden;
+    background: var(--paper);
+  }
+  .pj-media > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    display: block;
+  }
+  .pj-phone {
+    display: none;
+  }
+  .pj-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 16px 16px 30%;
+    text-align: center;
+    font-size: 14px;
+    color: var(--ink-soft);
+    background: var(--surface);
+  }
+  /* El titular, en un bloque de tinta montado sobre el corte (menta en los del estudio). */
+  .pj-text {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    bottom: clamp(24px, 5vh, 48px);
+    max-width: min(64%, 640px);
+    padding: clamp(14px, 2.2vh, 20px) 24px clamp(16px, 2.4vh, 22px);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .pj-lab .pj-text {
+    background: var(--select-strong);
+    color: var(--ink);
+  }
+  .pj-text h3 {
+    /* En pantallas bajas manda la altura, para que el bloque no tape el video. */
+    font-size: clamp(22px, min(2.8vw, 4.4vh), 44px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+  }
+  .pj-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 12px;
+    font-size: 15px;
+  }
+  .pj-meta a {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+  .pj-note {
+    font-size: 13px;
+  }
+
+  /* El índice: nombres en tamaño de lectura; el elegido queda seleccionado, como la palabra de la firma. */
+  .pj-list {
+    position: absolute;
+    z-index: 3;
+    left: calc(var(--pad) + var(--wheel-space));
+    width: var(--index-w);
+    top: 84px;
+    bottom: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .pj-list ul {
+    list-style: none;
+    padding: 0;
+  }
+  .pj-group {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin: 22px 0 6px;
+  }
+  .pj-group:first-child {
+    margin-top: 0;
+  }
+  .pj-captions,
+  .pj-bar,
+  .pj-close {
+    display: none;
+  }
+  .pj-all {
+    display: inline-block;
+    margin-top: 22px;
+    font-size: 15px;
+    color: var(--ink);
+    text-underline-offset: 3px;
+  }
+  .pj-tab {
+    border: 0;
+    background: none;
+    padding: 3px 0;
+    font: inherit;
+    font-size: clamp(17px, 1.35vw, 21px);
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink-soft);
+    cursor: pointer;
+    text-align: left;
+  }
+  .pj-tab span {
+    padding: 0 0.15em;
+  }
+  .pj-tab:hover,
+  .pj-tab[aria-pressed='true'] {
+    color: var(--ink);
+  }
+  .pj-tab:hover span {
+    background: var(--surface-strong);
+  }
+  .pj-tab[aria-pressed='true'] span {
+    background: var(--select-strong);
+  }
+  .pj-tab:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* Tablet vertical: como en móvil, el proyecto se abre bajo su nombre, pero con la grabación de escritorio. */
+  @media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+    .work {
+      --frame-h: clamp(300px, calc(100svh - 540px), 560px);
+    }
+    .pj-list {
+      top: 96px;
+      bottom: 120px;
+      width: auto;
+      right: var(--pad);
+      justify-content: flex-start;
+    }
+    .pj-list li:has([aria-pressed='true']) {
+      padding-bottom: calc(var(--frame-h) + 16px);
+    }
+    .pj-frames {
+      left: calc(var(--pad) + var(--wheel-space));
+      right: 0;
+      top: var(--frame-top, 160px);
+      bottom: auto;
+      height: var(--frame-h);
+    }
+    .pj-frame::before,
+    .pj-media {
+      top: 0;
+      bottom: 0;
+    }
+    video.pj-desk {
+      object-position: center;
+    }
+    .pj-text {
+      bottom: 16px;
+      max-width: 58%;
+      padding: 12px 16px 14px;
+    }
+    .pj-text h3 {
+      font-size: clamp(18px, 2.6vw, 24px);
+    }
+    .pj-tab {
+      font-size: clamp(20px, 2.8vw, 26px);
+    }
+  }
+
+  /* Móvil: de arriba abajo, el logo, el video con todo el alto que queda, el titular en papel
+     (nunca sobre el video), la barra con el proyecto actual y sus flechas, y la rueda.
+     Tocar el nombre sube el índice completo como una hoja. La rueda ocupa 84 px abajo
+     (sus nombres quedan a unos 56 px del borde). */
+  @media (max-width: 760px) {
+    .pj-desk {
+      display: none;
+    }
+    .pj-phone {
+      display: flex;
+    }
+    .pj-frames {
+      /* Termina donde empieza el titular (lo mide el script). */
+      inset: 64px 0 calc(var(--pj-foot, 300px) + 16px);
+      touch-action: pan-y;
+    }
+    .pj-frame::before,
+    .pj-media {
+      inset: 0 2% 0 0;
+    }
+    .pj-frame::before {
+      translate: 3px 9px;
+    }
+    .pj-text {
+      display: none;
+    }
+    .pj-captions {
+      display: block;
+      position: absolute;
+      z-index: 4;
+      left: var(--pad);
+      right: var(--pad);
+      bottom: calc(84px + 52px + 8px);
+    }
+    /* El bloque tinta de escritorio, más bajo: el titular en chico, bajo el video. */
+    .pj-caption {
+      padding: 10px 12px 11px;
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .pj-caption.pj-lab {
+      background: var(--select-strong);
+      color: var(--ink);
+    }
+    .pj-caption-title {
+      font-size: clamp(15px, 4.3vw, 18px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+    }
+    .pj-caption a {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 14px;
+      color: inherit;
+      text-underline-offset: 3px;
+    }
+    .pj-bar {
+      display: flex;
+      align-items: center;
+      position: absolute;
+      z-index: 4;
+      left: calc(var(--pad) - 12px);
+      right: calc(var(--pad) - 12px);
+      bottom: 84px;
+      height: 52px;
+      border-top: 1px solid var(--border);
+    }
+    .pj-step,
+    .pj-bar-open {
+      border: 0;
+      background: none;
+      font: inherit;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .pj-step {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+    }
+    .pj-step svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .pj-bar-open {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 4px;
+      line-height: 44px;
+    }
+    .pj-bar-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .pj-bar-count {
+      flex: none;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+    .pj-step:focus-visible,
+    .pj-bar-open:focus-visible,
+    .pj-close:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: -2px;
+    }
+    /* El índice: sube desde la barra y tapa el video; la rueda queda a la vista. */
+    .pj-list {
+      display: block;
+      inset: 64px 0 84px;
+      width: auto;
+      z-index: 5;
+      padding: 16px var(--pad) 20px;
+      overflow-y: auto;
+      background: var(--paper);
+      border-top: 1.5px solid var(--ink);
+      translate: 0 100%;
+      visibility: hidden;
+      transition:
+        translate 0.35s cubic-bezier(0.6, 0, 0.2, 1),
+        visibility 0s 0.35s;
+    }
+    .pj-list[data-expanded] {
+      translate: 0 0;
+      visibility: visible;
+      transition: translate 0.35s cubic-bezier(0.6, 0, 0.2, 1);
+    }
+    .pj-group {
+      margin: 18px 0 4px;
+      font-size: 13px;
+    }
+    .pj-tab {
+      font-size: 26px;
+      padding: 4px 0;
+    }
+    .pj-all {
+      margin-top: 22px;
+      font-size: 15px;
+    }
+    .pj-close {
+      display: block;
+      margin-left: auto;
+      padding: 4px 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pj-frame[data-open] {
+      transition: none;
+    }
+  }
+  /* Sin JS: los proyectos uno bajo otro. */
+  html:not(.js) .pj-frames {
+    position: static;
+    height: auto;
+  }
+  html:not(.js) .pj-frame {
+    position: relative;
+    height: 80svh;
+    visibility: visible;
+    clip-path: none;
+  }
+  html:not(.js) .pj-list {
+    display: none;
+  }
+</style>

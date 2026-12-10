@@ -1,6 +1,9 @@
-@import 'tailwindcss';
+/* Capas en orden: tokens, base, utilidades. Tailwind sin su reset (preflight): la base es propia.
+   El CSS de cada componente (los mecanismos) va sin capa, así que gana sobre las utilidades. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
 @import '@fontsource-variable/parkinsans/wght.css';
-@import '@fontsource/space-mono/latin-400-italic.css';
 
 /* Shantell Sans fijada en INFM 25, BNCE 0, wght 340 (ver DESIGN.md, Tipografía). */
 @font-face {
@@ -11,49 +14,146 @@
   src: url('/fonts/shantell-sans-note.woff2') format('woff2');
 }
 
+/* Paleta: verde noche y menta (Figma ur-studio_web, sistema 2080:2). No se inventan valores nuevos. */
 @theme {
-  /* Base: papel, tinta y grafito */
-  --color-paper: #fafaf8;
-  --color-ink: #1c1a18;
-  --color-graphite: #3a3a3a;
-
-  /* Lima: solo el logo */
-  --color-lime: #c6f432;
-  --color-lime-shade: #9dc41a;
-
-  /* Estuche: un color por servicio, siempre el mismo */
-  --color-blue: #6fd0f5;
-  --color-blue-shade: #3baedb;
-  --color-yellow: #ffe53b;
-  --color-yellow-shade: #f2b705;
-  --color-orange: #ff9a3c;
-  --color-orange-shade: #e8590c;
-  --color-pink: #ff7eb6;
-  --color-pink-shade: #e6307a;
-
-  /* Tu color: lo define el estuche; azul por defecto */
-  --color-accent: var(--accent);
-  --color-accent-shade: var(--accent-shade);
-
   --font-sans: 'Parkinsans Variable', system-ui, sans-serif;
   --font-note: 'Shantell Note', 'Comic Sans MS', cursive;
-  --font-mono: 'Space Mono', ui-monospace, monospace;
+
+  /* Móvil hasta 760 px: la rueda baja (max-md: en las clases). */
+  --breakpoint-md: 761px;
+
+  --color-ink: #162020;
+  --color-ink-soft: #4d5e5c;
+  --color-paper: #fafaf8;
+  --color-surface: #e6f2eb;
+  --color-surface-strong: #c2dfcf;
+  --color-select: #c2dfcf;
+  --color-select-strong: #7fcba4;
+  --color-border: #bac6c3;
+  --color-link: #2f6e54;
+}
+
+/* Roles: cambian por escena (Contacto es oscura), así que las utilidades leen la variable. */
+@theme inline {
+  --color-fg: var(--tx);
+  --color-muted: var(--mu);
+  --color-line: var(--line);
+  --color-sig: var(--sig);
+  --spacing-pad: var(--pad);
 }
 
 :root {
-  --accent: var(--color-blue);
-  --accent-shade: var(--color-blue-shade);
+  --ink: var(--color-ink);
+  --ink-soft: var(--color-ink-soft);
+  --paper: var(--color-paper);
+  --surface: var(--color-surface);
+  --surface-strong: var(--color-surface-strong);
+  --select: var(--color-select);
+  --select-strong: var(--color-select-strong);
+  --border: var(--color-border);
+  --link: var(--color-link);
+
+  --bg: var(--paper);
+  --panel: #fff0;
+  --line: var(--border);
+  --tx: var(--ink);
+  --mu: var(--ink-soft);
+  --sig: var(--select-strong);
+  --pad: clamp(16px, 4vw, 56px);
+  --wheel-space: 210px;
+  color-scheme: light;
+}
+@media (max-width: 760px) {
+  :root {
+    --wheel-space: 0px;
+  }
 }
 
-html {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  html {
+    background: var(--bg);
+    color: var(--tx);
+    font-family: var(--font-sans);
+  }
+  body {
+    color: var(--tx);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: inherit;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-ink);
-  outline-offset: 3px;
+/* Piezas que se repiten en todo el sitio. */
+@utility pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--tx);
+  background: transparent;
+  color: var(--tx);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  &:focus-visible {
+    outline: 2px solid var(--sig);
+    outline-offset: 2px;
+  }
+}
+/* Botón lleno: tinta sobre papel (en Contacto, al revés). */
+@utility pill-solid {
+  background: var(--tx);
+  color: var(--bg);
+}
+/* La selección: bloque plano detrás de la palabra variable, como texto marcado. */
+@utility sel {
+  background: var(--select-strong);
+  color: var(--ink);
+  padding: 0 0.12em;
+  font-weight: 600;
+}
+/* Rótulos cortos. */
+@utility label {
+  font-size: 13px;
+  font-weight: 400;
+}
+/* Triángulo de los botones (">"). */
+@utility tri {
+  width: 0;
+  height: 0;
+  border-left: 6px solid currentColor;
+  border-block: 4px solid transparent;
+}
+/* Títulos de escena. */
+@utility title {
+  font-size: clamp(36px, 6vw, 88px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  max-width: 16ch;
 }
 
 @media (prefers-reduced-motion: reduce) {

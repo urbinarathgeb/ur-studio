@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cámara</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #fff;
+      }
+      #stage {
+        position: relative;
+        overflow: hidden;
+      }
+      .shot {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      .shot img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script>
+      // Cámara cuadro a cuadro: cada toma abre en plano general, salta a un detalle, se queda y vuelve.
+      // Entre tomas, un barrido rápido con desenfoque de movimiento. render(t) dibuja el instante t.
+      const C = window.CONFIG;
+      // Con C.inset (móvil), el sitio ocupa esa fracción del ancho en el plano general: a los costados
+      // se estiran sus propios bordes, así la máscara solo come margen y ningún texto queda cortado.
+      const INSET = C.inset || 1;
+      const PAD = (C.viewport.width / INSET - C.viewport.width) / 2;
+      const CW = C.viewport.width + 2 * PAD;
+      const CH = C.viewport.height;
+      const W = C.video.width;
+      const H = C.video.height;
+      const S = W / CW;
+      // Duración de una toma y del barrido (s).
+      // Con C.loop (loops del hero): una toma más larga que vuelve a su inicio, sin barrido ni empuje.
+      const SHOT = C.shot || 1.9;
+      const X = C.loop ? 0 : 0.32;
+      const T = SHOT / 1.9; // los tiempos de MOVES están escritos para 1,9 s
+      window.DURATION = C.shots.length * (SHOT + X);
+
+      const expoOut = (k) => (k >= 1 ? 1 : 1 - Math.pow(2, -10 * k));
+      const expoInOut = (k) =>
+        k <= 0
+          ? 0
+          : k >= 1
+            ? 1
+            : k < 0.5
+              ? Math.pow(2, 20 * k - 10) / 2
+              : (2 - Math.pow(2, -20 * k + 10)) / 2;
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+      const stage = document.getElementById('stage');
+      stage.style.width = W + 'px';
+      stage.style.height = H + 'px';
+      const shots = C.shots.map((s, i) => {
+        const el = document.createElement('div');
+        el.className = 'shot';
+        el.style.width = CW + 'px';
+        el.style.height = CH + 'px';
+        el.innerHTML = s.images
+          .map((n, j) => `<img src="${C.base}/${n}" style="opacity:${j ? 0 : 1}">`)
+          .join('');
+        const boxes = s.boxes.map((b) => ({ ...b, x: b.x + PAD }));
+        stage.appendChild(el);
+        // Los barridos alternan vertical y horizontal.
+        return {
+          ...s,
+          boxes,
+          el,
+          imgs: [...el.querySelectorAll('img')],
+          dir: i % 2 ? [1, 0] : [0, 1],
+        };
+      });
+
+      // Margen: cada captura pasa a un lienzo más ancho con su primera y última columna estiradas.
+      window.READY = PAD
+        ? Promise.all(
+            shots.flatMap((s) =>
+              s.imgs.map(async (img, j) => {
+                await img.decode();
+                const nw = img.naturalWidth;
+                const nh = img.naturalHeight;
+                const off = Math.round((PAD * nw) / C.viewport.width);
+                const cv = document.createElement('canvas');
+                cv.width = nw + 2 * off;
+                cv.height = nh;
+                const g = cv.getContext('2d');
+                g.drawImage(img, 0, 0, 1, nh, 0, 0, off, nh);
+                g.drawImage(img, nw - 1, 0, 1, nh, off + nw, 0, off, nh);
+                g.drawImage(img, off, 0);
+                cv.style.cssText =
+                  img.style.cssText + ';position:absolute;inset:0;width:100%;height:100%';
+                img.replaceWith(cv);
+                s.imgs[j] = cv;
+              }),
+            ),
+          )
+        : Promise.resolve();
+
+      // Movimientos de cámara. Cada uno es una lista de [tiempo, estado, curva de llegada]:
+      // 'wide' es el plano general; 0 y 1 son los detalles de la toma (boxes).
+      const MOVES = {
+        // Golpe: salta al detalle, se queda y vuelve.
+        punch: [
+          [0.35, 'wide'],
+          [0.63, 0, 'out'],
+          [1.38, 0],
+          [1.68, 'wide', 'inout'],
+        ],
+        // Alejamiento: abre pegado al detalle y se abre al plano general.
+        pull: [
+          [0.7, 0],
+          [1.15, 'wide', 'inout'],
+        ],
+        // Paneo: salta a un detalle y recorre hasta el otro sin soltar el zoom.
+        pan: [
+          [0.25, 'wide'],
+          [0.5, 0, 'out'],
+          [0.85, 0],
+          [1.25, 1, 'inout'],
+          [1.5, 1],
+          [1.75, 'wide', 'inout'],
+        ],
+      };
+      const ease = { out: expoOut, inout: expoInOut };
+
+      // Centro (cx, cy) en px del sitio y zoom de un estado.
+      function state(s, key, push) {
+        if (key === 'wide') return { cx: CW / 2, cy: CH / 2, z: 1 };
+        const b = s.boxes[key] || s.boxes[0];
+        // Con C.fit, el zoom no pasa de lo que deja el detalle entero dentro de esa fracción del ancho
+        // (en móvil los textos van de borde a borde y la máscara come los costados).
+        const fit = C.fit ? Math.max(1, (C.fit * CW) / b.w) : Infinity;
+        const z = Math.min(s.zoom, fit) * (1 + push);
+        // El detalle cae en C.focus, la zona del video que el encuadre deja ver.
+        return {
+          cx: b.x + b.w / 2 - ((C.focus.x - 0.5) * CW) / z,
+          cy: b.y + b.h / 2 - ((C.focus.y - 0.5) * CH) / z,
+          z,
+        };
+      }
+      function cam(s, u) {
+        const keys = MOVES[s.move || 'punch'];
+        const push = C.loop ? 0 : 0.08 * clamp(u / SHOT, 0, 1); // empuje leve para que nada quede quieto
+        let c = state(s, keys[0][1], push);
+        for (let j = 1; j < keys.length; j++) {
+          const t0 = keys[j - 1][0] * T;
+          const [k1, key, curve] = keys[j];
+          const t1 = k1 * T;
+          if (u <= t0) break;
+          const k = (curve ? ease[curve] : () => 1)(clamp((u - t0) / (t1 - t0), 0, 1));
+          const to = state(s, key, push);
+          c =
+            u >= t1
+              ? to
+              : { cx: lerp(c.cx, to.cx, k), cy: lerp(c.cy, to.cy, k), z: lerp(c.z, to.z, k) };
+        }
+        const vw = CW / c.z;
+        const vh = CH / c.z;
+        return {
+          cx: vw >= CW ? CW / 2 : clamp(c.cx, vw / 2, CW - vw / 2),
+          cy: clamp(c.cy, vh / 2, CH - vh / 2),
+          z: c.z,
+        };
+      }
+      function place(s, c, dx, dy, blur) {
+        s.el.style.visibility = 'visible';
+        s.el.style.transform = `translate(${W / 2 + dx}px, ${H / 2 + dy}px) scale(${S * c.z}) translate(${-c.cx}px, ${-c.cy}px)`;
+        s.el.style.filter = blur > 0.3 ? `blur(${blur}px)` : 'none';
+      }
+      // Dónde está el detalle principal en el video en el instante t (fracciones del cuadro), para
+      // que el sitio dibuje encima marcas que caen justo en él. Solo dentro de una toma.
+      window.focusRect = (t) => {
+        const span = SHOT + X;
+        const i = Math.floor(t / span) % shots.length;
+        const u = t - Math.floor(t / span) * span;
+        if (u >= SHOT) return null;
+        const s = shots[i];
+        const c = cam(s, u);
+        const b = s.boxes[0];
+        const k = S * c.z;
+        return {
+          x: ((b.x - c.cx) * k + W / 2) / W,
+          y: ((b.y - c.cy) * k + H / 2) / H,
+          w: (b.w * k) / W,
+          h: (b.h * k) / H,
+          z: c.z,
+        };
+      };
+      window.render = (t) => {
+        const span = SHOT + X;
+        const i = Math.floor(t / span) % shots.length;
+        const u = t - Math.floor(t / span) * span;
+        const s = shots[i];
+        shots.forEach((o) => (o.el.style.visibility = 'hidden'));
+        // Tomas con varias capturas (un campo escribiéndose): avanzan durante el detalle.
+        if (s.imgs.length > 1) {
+          const n = clamp(
+            Math.floor((u - 0.5 * T) / ((0.8 * T) / s.imgs.length)),
+            0,
+            s.imgs.length - 1,
+          );
+          s.imgs.forEach((im, j) => (im.style.opacity = j === n ? 1 : 0));
+        }
+        if (u < SHOT) return place(s, cam(s, u), 0, 0, 0);
+        // Barrido: la siguiente entra empujando a la actual, con desenfoque en el pico.
+        const k = expoInOut((u - SHOT) / X);
+        const next = shots[(i + 1) % shots.length];
+        const [dx, dy] = next.dir;
+        const blur = Math.sin(k * Math.PI) * 14 * (W / 1100);
+        place(s, cam(s, SHOT), -dx * W * k, -dy * H * k, blur);
+        place(next, cam(next, 0), dx * W * (1 - k), dy * H * (1 - k), blur);
+      };
+    </script>
+  </body>
+</html>
