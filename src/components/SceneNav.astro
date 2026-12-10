@@ -105,8 +105,12 @@ const { scenes } = Astro.props;
     outline: 2px solid var(--sig);
     outline-offset: 2px;
   }
+  /* La escena actual va marcada como la palabra de la firma. */
   .wheel a[aria-current='true'] {
     font-weight: 600;
+    background: var(--select-strong);
+    color: var(--ink);
+    padding-inline: 6px;
   }
   /* Zona para girar la rueda con el dedo o el mouse. */
   .wheel .hit {

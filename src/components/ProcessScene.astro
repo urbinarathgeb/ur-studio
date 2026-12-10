@@ -17,3 +17,14 @@ import { processSection } from '../data/home';
     </ol>
   </div>
 </section>
+
+<style is:global>
+  /* Proceso sobre menta pálido: el recorrido de trabajo tiene su propio fondo. */
+  #proceso {
+    --bg: var(--surface);
+    --line: var(--surface-strong);
+  }
+  html[data-scene='proceso'] .wheel {
+    --line: var(--surface-strong);
+  }
+</style>
