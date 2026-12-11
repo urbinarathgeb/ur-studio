@@ -52,5 +52,22 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <slot />
+    <script>
+      import { inject, pageview } from '@vercel/analytics';
+
+      // Visitas con Vercel Analytics (solo cuenta en Vercel; en local no envía nada).
+      inject();
+
+      // Los eventos propios son de pago en Vercel, así que cada clic a WhatsApp se cuenta
+      // como una visita a una ruta virtual: /clic/whatsapp/<escena>.
+      document.addEventListener('click', (event) => {
+        const link = (event.target as Element | null)?.closest<HTMLAnchorElement>(
+          'a[href*="wa.me"]',
+        );
+        if (!link) return;
+        const scene = link.closest('section[id]')?.id ?? 'otro';
+        pageview({ path: `/clic/whatsapp/${scene}`, route: '/clic/whatsapp/[escena]' });
+      });
+    </script>
   </body>
 </html>
