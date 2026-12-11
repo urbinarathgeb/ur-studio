@@ -150,7 +150,6 @@ export const projects = {
         headline: 'Para saber cómo te tratan en una postulación, antes de postular.',
         url: 'https://greatplacetoapply.vercel.app',
         note: '↑ no prendió, pero está completa y funciona',
-        featured: true,
       },
       {
         id: 'the-verb-project',
