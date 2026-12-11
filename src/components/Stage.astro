@@ -71,15 +71,19 @@ const { scenes, beats } = Astro.props;
     --chev-y: -15vh;
   }
   @media (max-width: 760px) {
+    /* En móvil el ">" va siempre de borde a borde: parte sobre el borde superior y pasa el inferior. */
     .scene::before {
-      height: calc(var(--chev-h, 120vh) * 0.7);
+      top: -8svh;
+      height: 116svh;
     }
+    /* Al bajar hasta el borde el ">" queda más ancho: se corre a la izquierda para que se vea la punta. */
     #inicio {
-      --chev-x: 55vw;
+      --chev-x: 22vw;
     }
     #proyectos,
-    #proceso {
-      --chev-x: 60vw;
+    #proceso,
+    #contacto {
+      --chev-x: 28vw;
     }
   }
 
