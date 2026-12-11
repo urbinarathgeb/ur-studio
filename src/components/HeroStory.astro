@@ -47,17 +47,17 @@ const first = services[start]!;
       </span>
     </h1>
     <div class="rest lede" data-rest>
-      <p class="service" data-service>
-        {first.name}
+      {/* La frase en español pegada a la firma: traduce la palabra y cambia con ella. */}
+      <p class="phrase" aria-live="polite" data-phrase>
+        {first.phrase}
       </p>
-      <div aria-live="polite">
-        <p class="phrase" data-phrase>
-          {first.phrase}
-        </p>
-        <p class="summary" data-summary>
-          {first.summary}
-        </p>
+      <p class="intro">{hero.intro}</p>
+      <div class="acts">
+        <a class="pill pill-solid" href="#contacto" data-jump="4">
+          {hero.whatsapp} <span class="tri"></span>
+        </a>
       </div>
+      {/* Las palabras van aparte, en la esquina: son un guiño, no compiten con el texto. */}
       <div class="hero-words" role="group" aria-label="Cambia la palabra">
         {services.map((s, i) => (
           <button
@@ -65,18 +65,11 @@ const first = services[start]!;
             lang="en"
             aria-pressed={i === start ? 'true' : 'false'}
             data-word={s.word}
-            data-name={s.name}
             data-phrase={s.phrase}
-            data-summary={s.summary}
           >
             {s.word}
           </button>
         ))}
-      </div>
-      <div class="acts">
-        <a class="pill pill-solid" href="#contacto" data-jump="4">
-          {hero.whatsapp} <span class="tri"></span>
-        </a>
       </div>
     </div>
   </div>
@@ -206,26 +199,33 @@ const first = services[start]!;
     margin-top: 24px;
     max-width: 36em;
   }
-  .service {
-    font-size: 15px;
-    color: var(--ink-soft);
-  }
   .phrase {
-    margin-top: 2px;
-    font-size: clamp(22px, 2.4vw, 32px);
+    font-size: clamp(24px, 2.8vw, 38px);
     font-weight: 600;
     letter-spacing: -0.02em;
   }
-  .summary {
-    margin-top: 6px;
+  .intro {
     max-width: 30em;
+    margin-top: 28px;
+    font-size: clamp(17px, 1.5vw, 20px);
+    line-height: 1.4;
     color: var(--ink-soft);
   }
   .hero-words {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 4px 16px;
-    margin-top: 14px;
+    margin-top: 28px;
+  }
+  /* En escritorio, en la esquina inferior: alineadas con el botón de arriba a la derecha. */
+  @media (min-width: 761px) {
+    .hero-words {
+      position: absolute;
+      right: 0;
+      bottom: 24px;
+      margin: 0;
+    }
   }
   .hero-words button {
     padding: 6px 0;
@@ -249,7 +249,7 @@ const first = services[start]!;
     outline-offset: 2px;
   }
   .acts {
-    margin-top: 16px;
+    margin-top: 20px;
   }
   /* Mientras la palabra gira, solo está "UR ___": todo lo demás aparece con la palabra final. */
   .lede {
@@ -430,9 +430,7 @@ const first = services[start]!;
     const slot = hero.querySelector<HTMLElement>('[data-slot]')!;
     const word = hero.querySelector<HTMLElement>('[data-word]')!;
     const wordText = hero.querySelector<HTMLElement>('[data-word-text]')!;
-    const service = hero.querySelector<HTMLElement>('[data-service]')!;
     const phrase = hero.querySelector<HTMLElement>('[data-phrase]')!;
-    const summary = hero.querySelector<HTMLElement>('[data-summary]')!;
     const rest = hero.querySelector<HTMLElement>('[data-rest]')!;
     const buttons = [...hero.querySelectorAll<HTMLButtonElement>('.hero-words button')];
     const morph = hero.querySelector<HTMLElement>('[data-morph]')!;
@@ -484,9 +482,7 @@ const first = services[start]!;
       buttons.forEach((o, j) => o.setAttribute('aria-pressed', String(j === i)));
       word.textContent = b.dataset['word']!;
       wordText.textContent = b.dataset['word']!;
-      service.textContent = b.dataset['name']!;
       phrase.textContent = b.dataset['phrase']!;
-      summary.textContent = b.dataset['summary']!;
     };
     buttons.forEach((b, i) => {
       b.addEventListener('click', () => pick(i));

@@ -76,6 +76,9 @@ export const whatsappUrl = (text: string) =>
   `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
 
 export const hero = {
+  /** Qué hago, para quién y cómo: fijo bajo la firma, no cambia con la palabra. */
+  intro:
+    'Sitios web para pymes y emprendedores de todo Chile. Sin intermediarios: hablas directo con quien los diseña y los hace, por WhatsApp o videollamada.',
   promise: 'Te envío la cotización exacta en 24 horas.',
   whatsapp: 'Escríbeme por WhatsApp',
   projects: 'Ver proyectos',
@@ -171,6 +174,8 @@ export interface ProcessStep {
 
 export const processSection = {
   title: 'De la primera conversación a tu web en línea',
+  /** Quién está detrás: aquí se lee como garantía, no como presentación. */
+  lead: 'Cada paso lo hago yo, Javier Urbina. Sin intermediarios ni pasar de mano en mano.',
   steps: [
     {
       title: 'Conversamos.',

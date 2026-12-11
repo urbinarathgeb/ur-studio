@@ -6,6 +6,7 @@ import { processSection } from '../data/home';
 <section id="proceso" tabindex="-1" class="scene">
   <div class="in">
     <h2 class="title">{processSection.title}</h2>
+    <p class="text-muted mt-3 max-w-[40ch] text-[clamp(16px,1.4vw,19px)]">{processSection.lead}</p>
     <ol class="border-line mt-10 grid list-none grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-y-5 border-t p-0 max-md:mt-6 max-md:grid-cols-1">
       {processSection.steps.map((st, i) => (
         <li class="max-md:border-line flex flex-col gap-2.5 pt-4 pr-4 text-sm leading-[1.4] max-md:flex-row max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1 max-md:border-b max-md:px-0 max-md:py-2.5">
