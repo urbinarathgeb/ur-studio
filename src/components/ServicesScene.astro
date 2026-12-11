@@ -216,6 +216,8 @@ const message = (situation: string) =>
 </style>
 
 <script>
+  import { situationKey } from '../data/home';
+
   const scene = document.querySelector<HTMLElement>('#servicios')!;
   const wrap = scene.querySelector<HTMLElement>('.svc')!;
   const answers = [...scene.querySelectorAll<HTMLElement>('.svc-answer')];
@@ -244,6 +246,10 @@ const message = (situation: string) =>
       busy = true;
       last = pick;
       fill.textContent = pick.dataset['fill']!;
+      // Contacto la recuerda durante esta visita para armar un mensaje útil.
+      const chosen = { id: pick.dataset['svc']!, fill: pick.dataset['fill']! };
+      sessionStorage.setItem(situationKey, JSON.stringify(chosen));
+      window.dispatchEvent(new CustomEvent('ur:situation'));
       window.setTimeout(() => {
         busy = false;
         for (const a of answers) a.classList.toggle('on', a.dataset['svc'] === pick.dataset['svc']);

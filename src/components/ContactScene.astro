@@ -154,19 +154,41 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
 </section>
 
 <script>
-  import { wordMessage, whatsappUrl, contactForm } from '../data/home';
+  import { wordMessage, whatsappUrl, contactForm, services, situationKey } from '../data/home';
   document.documentElement.classList.add('js');
   const box = document.querySelector<HTMLElement>('[data-contact]')!;
   const input = box.querySelector<HTMLInputElement>('[data-word]')!;
   const preview = box.querySelector<HTMLElement>('[data-preview]')!;
   const wa = box.querySelector<HTMLAnchorElement>('[data-wa]')!;
+  const need = box.querySelector<HTMLSelectElement>('select[name="need"]');
+  let situation = '';
+  // La situación elegida en Servicios (si hay) entra al mensaje y preselecciona el formulario.
+  const readSituation = () => {
+    try {
+      const chosen = JSON.parse(sessionStorage.getItem(situationKey) ?? 'null') as {
+        id: string;
+        fill: string;
+      } | null;
+      if (!chosen) return;
+      situation = chosen.fill;
+      const i = services.findIndex((s) => s.id === chosen.id);
+      if (need && i >= 0) need.selectedIndex = i;
+    } catch {
+      situation = '';
+    }
+  };
   const update = () => {
-    const msg = wordMessage(input.value.trim() || 'next');
+    const msg = wordMessage(input.value.trim() || 'next', situation);
     preview.textContent = msg;
     wa.href = whatsappUrl(msg);
   };
   input.addEventListener('focus', () => input.select());
   input.addEventListener('input', update);
+  window.addEventListener('ur:situation', () => {
+    readSituation();
+    update();
+  });
+  readSituation();
   update();
 
   const open = box.querySelector<HTMLButtonElement>('[data-open-form]')!;

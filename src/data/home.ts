@@ -209,7 +209,7 @@ export const processSection = {
 export const closingSection = {
   title: '¿El siguiente eres tú?',
   /** La frase en español pegada a la firma; también es la etiqueta del campo. */
-  help: 'Escribe cómo quieres que esté tu negocio y te armo el mensaje.',
+  help: '¿Cómo quieres que esté tu negocio? Escribe una palabra, como online o visible, y te armo el mensaje.',
   previewLabel: 'Así llega a mi WhatsApp',
   photoAlt: 'Javier Urbina Rathgeb',
   button: 'Enviar por WhatsApp',
@@ -218,8 +218,12 @@ export const closingSection = {
 };
 
 /** La palabra va sola y citada, para no mezclar idiomas dentro de la frase. */
-export const wordMessage = (word: string) =>
-  `Hola Javier, vengo de tu sitio. Mi palabra: “${word}”. ¿Conversamos?`;
+/** Si eligió su situación en Servicios, el mensaje la lleva: así sé qué responder. */
+export const wordMessage = (word: string, situation = '') =>
+  `Hola Javier, vengo de tu sitio. ${situation ? `Hoy, ${situation}. ` : ''}Mi palabra: “${word}”. ¿Conversamos?`;
+
+/** Clave de sessionStorage con la situación elegida en Servicios ({ id, fill }). */
+export const situationKey = 'ur:situation';
 
 export const contactForm = {
   title: '¿Prefieres escribir con calma?',
