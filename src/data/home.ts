@@ -178,40 +178,49 @@ export const projects = {
 export interface ProcessStep {
   title: string;
   description: string;
-  /** Momento B: la promesa genérica que se tacha y la nota que firma la propia. */
-  revision?: { replaced: string; note: string; tilt: number };
+  /** Hito que se ve siempre sobre el recorrido: cuándo pasa algo que importa (tiempo o pago). */
+  milestone?: string;
+  /** Palabra corta para la línea en el celular, donde no cabe el título. */
+  short: string;
 }
 
 export const processSection = {
   title: 'De la primera conversación a tu web en línea',
   /** Quién está detrás: aquí se lee como garantía, no como presentación. */
   lead: 'Cada paso lo hago yo, Javier Urbina. Sin intermediarios ni pasar de mano en mano.',
+  next: 'Siguiente paso',
   steps: [
     {
       title: 'Conversamos.',
+      short: 'Charla',
+      milestone: 'sin costo',
       description: 'Me cuentas tu negocio y qué necesitas, por WhatsApp o en una llamada.',
     },
     {
-      title: 'Propuesta, en 24 horas.',
-      description: 'Te envío el alcance, el plazo y un precio cerrado.',
-      revision: {
-        replaced: 'en unos días',
-        note: '↑ esto lo cumplo, de lunes a viernes',
-        tilt: -3,
-      },
+      title: 'Presupuesto, en 24 horas.',
+      short: 'Precio',
+      description:
+        'Te envío lo que entendí de tu negocio, qué incluye, el plazo y un precio cerrado. Sin diseño todavía: eso parte cuando dices que sí.',
+      milestone: '24 h',
     },
     {
-      title: 'Diseño y desarrollo, 2 a 3 semanas.',
-      description: 'Ves avances y me das tu opinión. Te explico cada decisión.',
+      title: 'Diseño y desarrollo, en el plazo acordado.',
+      short: 'Diseño',
+      milestone: 'pagas 50 %',
+      description: 'Con el 50 % parto. Ves avances y me das tu opinión. Te explico cada decisión.',
     },
     {
       title: 'Lanzamiento.',
-      description: 'Tu web queda en línea, a tu nombre, y te enseño a usarla.',
+      short: 'Entrega',
+      milestone: 'pagas 50 %',
+      description:
+        'Pagas la segunda mitad, tu web queda en línea, a tu nombre, y te enseño a usarla.',
     },
     {
       title: '30 días de ajustes incluidos.',
+      short: 'Ajustes',
       description: 'Si algo no quedó como esperabas, lo arreglamos.',
-      revision: { replaced: 'garantía', note: '↑ sin letra chica', tilt: 2 },
+      milestone: '30 días',
     },
   ] satisfies ProcessStep[],
 };

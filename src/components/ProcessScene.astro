@@ -1,18 +1,59 @@
 ---
-// Escena Proceso.
+// Escena Proceso: un recorrido que se avanza tocando. Un paso abierto a la vez, grande y con su
+// bajada; los hitos (24 h, pagos, 30 días) se ven siempre sobre la línea. Sin JS, los cinco abiertos.
 import { processSection } from '../data/home';
+
+const total = processSection.steps.length;
 ---
 
 <section id="proceso" tabindex="-1" class="scene">
   <div class="in">
-    <h2 class="title">{processSection.title}</h2>
-    <p class="text-muted mt-3 max-w-[40ch] text-[clamp(16px,1.4vw,19px)]">{processSection.lead}</p>
-    <ol class="border-line mt-10 grid list-none grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-y-5 border-t p-0 max-md:mt-6 max-md:grid-cols-1">
+    <h2 class="proc-h m-0 max-w-[22ch] leading-[1.05] font-semibold tracking-[-0.03em]">
+      {processSection.title}
+    </h2>
+    <p class="text-muted mt-3 max-w-[40ch] text-[clamp(16px,1.4vw,19px)] max-md:hidden">
+      {processSection.lead}
+    </p>
+
+    <ol class="proc mt-10 list-none p-0 max-md:mt-4" data-proc>
       {processSection.steps.map((st, i) => (
-        <li class="max-md:border-line flex flex-col gap-2.5 pt-4 pr-4 text-sm leading-[1.4] max-md:flex-row max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1 max-md:border-b max-md:px-0 max-md:py-2.5">
-          <span class:list={['label', i === 1 ? 'text-fg' : 'text-muted']}>{i + 1} de 5</span>
-          <b class="mt-[18px] text-lg font-[650] max-md:m-0 max-md:text-base">{st.title}</b>
-          <span class="text-muted max-md:hidden">{st.description}</span>
+        <li class="proc-item">
+          <button
+            type="button"
+            class="proc-step text-fg focus-visible:outline-sig w-full cursor-pointer bg-transparent text-left font-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2"
+            aria-expanded="true"
+            aria-controls={`proc-panel-${i}`}
+            data-proc-step={i}
+          >
+            <span class="flex items-center gap-2">
+              <span class="proc-mark" aria-hidden="true" />
+              <span class="proc-num label whitespace-nowrap">
+                {i + 1} de {total}
+              </span>
+            </span>
+            <span class="proc-title text-base leading-[1.25] font-semibold">{st.title}</span>
+            <span class="proc-short text-[14px] leading-[1.2] font-semibold">{st.short}</span>
+            {st.milestone && (
+              <span class="proc-milestone text-paper bg-ink px-1.5 py-0.5 text-[13px] font-medium">
+                {st.milestone}
+              </span>
+            )}
+          </button>
+          <div class="proc-panel" id={`proc-panel-${i}`}>
+            <p class="m-0 max-w-[22ch] text-[clamp(24px,3vw,44px)] leading-[1.1] font-semibold tracking-[-0.025em] max-md:text-[20px]">
+              {st.title}
+            </p>
+            <p class="mt-3 mb-0 max-w-[46ch] text-[clamp(17px,1.6vw,23px)] leading-[1.45] max-md:text-base">
+              {st.description}
+            </p>
+            {i < total - 1 && (
+              <div class="proc-next mt-6 max-md:mt-4">
+                <button type="button" class="pill" data-proc-next={i + 1}>
+                  {processSection.next} <span class="tri" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
         </li>
       ))}
     </ol>
@@ -28,4 +69,269 @@ import { processSection } from '../data/home';
   html[data-scene='proceso'] .wheel {
     --line: var(--surface-strong);
   }
+
+  /* El título cede protagonismo al recorrido; en celulares bajos se achica más. */
+  .proc-h {
+    font-size: clamp(28px, 3.4vw, 48px);
+  }
+
+  /* Sin JS: lista normal, cada paso con su bajada. */
+  .proc-item {
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  /* El número del paso: gris; el del paso abierto, en tinta. */
+  .proc-num {
+    color: var(--mu);
+  }
+  .js .proc .proc-step[aria-expanded='true'] .proc-num {
+    color: var(--tx);
+  }
+  .proc-step {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+  }
+  .proc-mark,
+  .proc-short,
+  .proc-step .proc-title,
+  .proc-next {
+    display: none;
+  }
+  .proc-panel {
+    margin-top: 8px;
+  }
+
+  /* Con JS: el recorrido. Los pasos son una línea que se toca, siempre arriba; la explicación del
+     paso abierto va debajo, en un lugar fijo. Todas las explicaciones ocupan la misma celda, así el
+     alto no cambia y el titular y la bajada nunca se mueven. */
+  .js .proc {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .js .proc .proc-item {
+    display: contents;
+  }
+  /* Todos los pasos miden lo mismo y el hito va al pie: los hitos quedan en una sola línea. */
+  .js .proc .proc-step {
+    position: relative;
+    grid-row: 1;
+    align-self: stretch;
+    row-gap: 8px;
+    padding: 14px 0 0;
+  }
+  .js .proc .proc-step .proc-title {
+    display: revert;
+  }
+  .js .proc .proc-step[aria-expanded='false'] .proc-title {
+    color: var(--mu);
+  }
+  .js .proc .proc-step:hover .proc-title {
+    color: var(--tx);
+  }
+  /* El paso abierto: barra sobre la línea y el ">" del logo; al cambiar de paso, viajan al nuevo. */
+  .js .proc .proc-step[aria-expanded='true']::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--tx);
+  }
+  .js .proc .proc-step[aria-expanded='true'] .proc-mark {
+    view-transition-name: proc-mark;
+  }
+  .js .proc .proc-mark {
+    display: inline-block;
+    width: calc(0.9em * var(--ur-chev-ratio));
+    height: 0.9em;
+    background: var(--tx);
+    clip-path: var(--ur-chev);
+    visibility: hidden;
+  }
+  .js .proc .proc-step[aria-expanded='true'] .proc-mark {
+    visibility: inherit;
+  }
+  .js .proc .proc-panel {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin-top: clamp(24px, 4vh, 48px);
+  }
+  /* Las explicaciones cerradas guardan su lugar, invisibles (también para lectores de pantalla). */
+  .js .proc .proc-panel[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+  .js .proc .proc-panel:not([hidden]) {
+    view-transition-name: proc-panel;
+  }
+  .js .proc .proc-next {
+    display: block;
+  }
+
+  /* El hito: en escritorio va al pie del paso, así quedan todos a la misma altura; en móvil, que
+     algunos ocupan dos líneas, se alinean por arriba. */
+  .proc-milestone {
+    margin-top: 4px;
+  }
+  @media (min-width: 1100px) {
+    .js .proc .proc-milestone {
+      margin-top: auto;
+    }
+  }
+
+  /* Tablet y móvil: en la línea solo el número y el hito; el título del paso va en la explicación. */
+  @media (max-width: 1099px) {
+    .js .proc {
+      column-gap: 8px;
+    }
+    .js .proc .proc-step {
+      padding-top: 10px;
+    }
+    .js .proc .proc-step .proc-title {
+      display: none;
+    }
+    .js .proc .proc-short {
+      display: block;
+    }
+    .js .proc .proc-step[aria-expanded='false'] .proc-short {
+      color: var(--mu);
+    }
+    .js .proc .proc-panel {
+      margin-top: 18px;
+    }
+  }
+
+  /* Móvil: sin espacio para el ">" junto al número; la barra sobre la línea marca el paso. */
+  @media (max-width: 760px) {
+    .js .proc .proc-mark {
+      display: none;
+    }
+  }
+
+  /* Celulares bajos: título más chico, para que quepa la explicación completa. */
+  @media (max-width: 760px) and (max-height: 700px) {
+    .proc-h {
+      font-size: 22px;
+    }
+  }
+
+  /* La explicación entra con un barrido desde el lado hacia donde avanzas (como el ">" del
+     escenario); la anterior se va hacia el otro lado. */
+  html.proc-vt::view-transition-old(proc-panel) {
+    animation: proc-out 0.22s ease-in both;
+  }
+  html.proc-vt::view-transition-new(proc-panel) {
+    animation: proc-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both;
+  }
+  html.proc-vt.proc-back::view-transition-old(proc-panel) {
+    animation-name: proc-out-back;
+  }
+  html.proc-vt.proc-back::view-transition-new(proc-panel) {
+    animation-name: proc-in-back;
+  }
+  @keyframes proc-in {
+    from {
+      clip-path: inset(0 100% 0 0);
+      translate: 32px 0;
+    }
+  }
+  @keyframes proc-in-back {
+    from {
+      clip-path: inset(0 0 0 100%);
+      translate: -32px 0;
+    }
+  }
+  @keyframes proc-out {
+    to {
+      opacity: 0;
+      translate: -32px 0;
+    }
+  }
+  @keyframes proc-out-back {
+    to {
+      opacity: 0;
+      translate: 32px 0;
+    }
+  }
+
+  /* Solo se mueven la marca del paso y la explicación; el resto de la página queda quieto. */
+  html.proc-vt::view-transition-old(root),
+  html.proc-vt::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-group(proc-mark),
+  ::view-transition-group(proc-panel) {
+    animation-duration: 0.4s;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
 </style>
+
+<script>
+  const list = document.querySelector<HTMLElement>('[data-proc]')!;
+  const steps = [...list.querySelectorAll<HTMLButtonElement>('[data-proc-step]')];
+  const panel = (b: HTMLButtonElement) => b.nextElementSibling as HTMLElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0;
+
+  const show = (i: number) => {
+    current = i;
+    steps.forEach((b, k) => {
+      b.setAttribute('aria-expanded', String(k === i));
+      panel(b).hidden = k !== i;
+    });
+  };
+  const go = (i: number, focus = false) => {
+    const k = Math.max(0, Math.min(steps.length - 1, i));
+    if (k === current && !focus) return;
+    const run = () => show(k);
+    if (document.startViewTransition && !reduced.matches) {
+      const root = document.documentElement;
+      root.classList.add('proc-vt');
+      root.classList.toggle('proc-back', k < current);
+      document
+        .startViewTransition(run)
+        .finished.finally(() => root.classList.remove('proc-vt', 'proc-back'));
+    } else run();
+    if (focus) steps[k]!.focus({ preventScroll: true });
+  };
+
+  // Con JS parte abierto el primero; sin JS se ven todos.
+  show(0);
+
+  steps.forEach((b, i) => {
+    b.addEventListener('click', () => go(i));
+    // Flechas entre pasos, como en una lista de pestañas.
+    b.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(i + 1, true);
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(i - 1, true);
+      else return;
+      e.preventDefault();
+    });
+  });
+  for (const n of list.querySelectorAll<HTMLButtonElement>('[data-proc-next]'))
+    n.addEventListener('click', () => go(Number(n.dataset['procNext']), true));
+
+  // En el celular, deslizar hacia el lado es un atajo (el gesto principal es tocar).
+  let x0 = 0;
+  let y0 = 0;
+  list.addEventListener(
+    'touchstart',
+    (e) => {
+      x0 = e.touches[0]!.clientX;
+      y0 = e.touches[0]!.clientY;
+    },
+    { passive: true },
+  );
+  list.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0]!.clientX - x0;
+    const dy = e.changedTouches[0]!.clientY - y0;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(current + (dx < 0 ? 1 : -1));
+  });
+</script>
