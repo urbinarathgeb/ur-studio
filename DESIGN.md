@@ -45,7 +45,7 @@ Shantell se sirve como instancia fija en `public/fonts/shantell-sans-note.woff2`
 - **El ">" grande** (`Stage.astro`): el ">" del logo enorme y recortado detrás de cada escena, tono sobre tono y en otra posición en cada una. Da capas sin sombras ni degradados.
 - **Escenario** (`Stage.astro` y `src/scripts/stage.ts`): la pantalla queda fija y el scroll cambia de escena; cada cambio entra detrás de un ">" que barre. Sin JS o con movimiento reducido, página normal.
 - **Rueda** (`SceneNav.astro`): indica la escena y sirve de navegación; se gira con el dedo o el mouse. En móvil baja.
-- **Escenas**: `ServicesScene` ("Hoy, ___": eliges tu situación y aparece la respuesta con precio y WhatsApp), `ProjectsScene` (índice angosto y la grabación dentro de un ">"; destacados aquí, todos en `/proyectos`), `ProcessScene`, `ContactScene` (escribes tu palabra y se arma el mensaje de WhatsApp; el formulario es un segundo estado).
+- **Escenas**: `ServicesScene` ("¿Qué necesitas hoy?": eliges tu situación, el título pasa a "Hoy, ___" con tu respuesta y aparece la respuesta con precio fijo y WhatsApp; en escritorio ancho, un esquema de bloques de lo que recibes se reacomoda con View Transitions; sin JS se ven todas las respuestas), `ProjectsScene` (índice angosto y la grabación dentro de un ">"; destacados aquí, todos en `/proyectos`), `ProcessScene`, `ContactScene` (escribes tu palabra y se arma el mensaje de WhatsApp; el formulario es un segundo estado).
 - **Botón** (`pill`): contorno de tinta; `pill-solid` en tinta llena (en Contacto, al revés).
 - **Foto de Javier** (`src/assets/javier.jpg`): solo en Contacto, junto al mensaje.
 
@@ -53,7 +53,7 @@ Shantell se sirve como instancia fija en `public/fonts/shantell-sans-note.woff2`
 
 - **Tailwind para lo estático**: maquetación, espaciado, tipografía y color en las clases de cada componente. Tokens en `@theme` de `global.css` (`bg-paper`, `text-ink`, `border-line`…). Los roles que cambian por escena (`fg`, `muted`, `line`, `sig`) leen variables, así funcionan también en Contacto, que es oscura. Móvil hasta 760 px: `max-md:`.
 - **Piezas repetidas** como utilidades propias en `global.css`: `pill` y `pill-solid` (botones), `sel` (bloque de selección), `title` (título de escena), `label` (rótulo corto), `tri` (el ">" de los botones).
-- **CSS propio para los mecanismos**, dentro de su componente: el escenario y las escenas (`Stage.astro`), la rueda (`SceneNav.astro`), la intro (`HeroStory.astro`), el encuadre y los acomodos de Proyectos (`ProjectsScene.astro`), el campo de la palabra y el segundo estado del formulario (`ContactScene.astro`).
+- **CSS propio para los mecanismos**, dentro de su componente: el escenario y las escenas (`Stage.astro`), la rueda (`SceneNav.astro`), la intro (`HeroStory.astro`), el encuadre y los acomodos de Proyectos (`ProjectsScene.astro`), el campo de la palabra y el segundo estado del formulario (`ContactScene.astro`), los estados y esquemas de Servicios (`ServicesScene.astro`).
 - Capas: Tailwind va en capas (`theme`, `base`, `utilities`) y el CSS de los componentes sin capa, así que **el CSS de un componente siempre gana sobre una utilidad**. No mezclar: un elemento con reglas propias para una propiedad no lleva utilidad para esa misma propiedad (o la utilidad va con `!`).
 - Sin reset de Tailwind (preflight): la base propia está en `@layer base`.
 
