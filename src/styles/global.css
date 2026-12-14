@@ -122,8 +122,9 @@
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
+  /* El foco en el color del texto de la escena: el menta no llega a 3:1 sobre las escenas claras. */
   &:focus-visible {
-    outline: 2px solid var(--sig);
+    outline: 2px solid var(--tx, var(--ink));
     outline-offset: 2px;
   }
 }
