@@ -1,70 +1,80 @@
 // Contenido del home. Fuente: pestaña Textos del documento del proyecto.
 // Lo pendiente va entre corchetes.
 
-export type AccentColor = 'blue' | 'yellow' | 'orange' | 'pink';
-
 export interface Service {
   id: string;
   /** Cómo lo diría el cliente: con esto elige en Servicios. */
   situation: string;
   name: string;
-  color: AccentColor;
-  word: string;
   phrase: string;
   summary: string;
+  /** Responde una objeción; no repite el resumen. */
   note: string;
   fromPrice: string;
+  time: string;
 }
 
+// Todo es a medida: "a medida" es la promesa de todos, no un servicio. Fuente: pestaña Oferta.
 export const services: Service[] = [
   {
-    id: 'new-sites',
+    id: 'landing',
+    situation: 'Necesito algo simple para partir',
+    name: 'Landing',
+    phrase: 'Una página que te presenta y te trae mensajes.',
+    summary:
+      'Una página con un solo objetivo: que te escriban. Cuenta qué haces, por qué elegirte y termina en un botón para hablarte. Los textos los escribo yo.',
+    note: 'textos incluidos',
+    fromPrice: '$350.000',
+    time: '1 a 2 semanas',
+  },
+  {
+    id: 'new-site',
     situation: 'Todavía no tengo web',
-    name: 'Sitios nuevos',
-    color: 'blue',
-    word: 'online',
+    name: 'Sitio nuevo',
     phrase: 'Tu negocio, en internet.',
     summary:
-      'Un sitio claro, rápido en el celular y fácil de encontrar en Google, para que quien te busca te encuentre y te escriba.',
-    note: 'listo en 2 a 3 semanas',
-    fromPrice: '$350.000',
+      'Las secciones que tu negocio necesita, diseñadas para tu marca y no sacadas de una plantilla. Rápido en el celular y fácil de encontrar en Google.',
+    note: 'dominio y hosting a tu nombre',
+    fromPrice: '$650.000',
+    time: '3 a 4 semanas',
   },
   {
-    id: 'redesigns',
+    id: 'redesign',
     situation: 'Tengo web, pero nadie me escribe',
-    name: 'Rediseños',
-    color: 'yellow',
-    word: 'visible',
+    name: 'Rediseño',
     phrase: 'Que te vean y te entiendan.',
     summary:
-      'Tomo tu web actual y la ordeno: menos texto que nadie lee, más razones para escribirte. Tu dominio se mantiene.',
-    note: 'sin partir de cero',
-    fromPrice: '$300.000',
-  },
-  {
-    id: 'self-managed',
-    situation: 'Quiero hacer los cambios yo',
-    name: 'Autoadministrables',
-    color: 'orange',
-    word: 'in control',
-    phrase: 'Los cambios los haces tú.',
-    summary:
-      'Un panel simple para cambiar textos, fotos y servicios sin depender de nadie. Te explico cómo usarlo.',
-    note: 'sin llamar a nadie',
+      'Repienso tu web desde cero: qué dice, cómo se ordena y cómo se ve, para que más gente te escriba. Tu dominio se mantiene.',
+    note: 'da igual si hoy está en Wix o WordPress',
     fromPrice: '$650.000',
+    time: '3 a 4 semanas',
   },
   {
-    id: 'custom',
-    situation: 'Necesito algo que no existe',
-    name: 'A medida',
-    color: 'pink',
-    word: 'growing',
-    phrase: 'Tu negocio, más ordenado.',
+    id: 'store',
+    situation: 'Quiero vender por internet',
+    name: 'Sitio con tienda',
+    phrase: 'Tu catálogo, a un mensaje de venderse.',
     summary:
-      'Sistemas chicos para procesos concretos: pedidos, producción, protocolos. Hechos para cómo trabajas tú.',
-    note: 'empezamos chico',
-    fromPrice: '$900.000',
+      'Tus productos con pedido por WhatsApp o pago con Mercado Pago o Flow, sin pelearte con plataformas caras.',
+    note: 'sin mensualidad de plataforma',
+    fromPrice: '$1.000.000',
+    time: '4 a 6 semanas',
   },
+];
+
+/** Lo que se suma a cualquier servicio; va bajo el precio de cada respuesta. */
+export const serviceExtras = {
+  addOns:
+    'Puedes sumarle un panel para hacer los cambios tú (+ $250.000) o algo especial, como reservas o un cotizador, que vemos juntos.',
+  terms: 'Precio final con boleta. Incluye 30 días de ajustes.',
+};
+
+/** Las palabras de la firma en el hero, cada una con su frase en español pegada. */
+export const heroWords = [
+  { word: 'online', phrase: 'Tu negocio, en internet.' },
+  { word: 'visible', phrase: 'Que te vean y te entiendan.' },
+  { word: 'in control', phrase: 'Los cambios los haces tú.' },
+  { word: 'growing', phrase: 'Tu catálogo, a un mensaje de venderse.' },
 ];
 
 // Configuración que viene de las variables de entorno (ver .env.example).
@@ -76,6 +86,9 @@ export const whatsappUrl = (text: string) =>
   `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
 
 export const hero = {
+  /** Qué hago, para quién y cómo: fijo bajo la firma, no cambia con la palabra. */
+  intro:
+    'Sitios web para pymes y emprendedores de todo Chile. Sin intermediarios: hablas directo con quien los diseña y los hace, por WhatsApp o videollamada.',
   promise: 'Te envío la cotización exacta en 24 horas.',
   whatsapp: 'Escríbeme por WhatsApp',
   projects: 'Ver proyectos',
@@ -165,38 +178,49 @@ export const projects = {
 export interface ProcessStep {
   title: string;
   description: string;
-  /** Momento B: la promesa genérica que se tacha y la nota que firma la propia. */
-  revision?: { replaced: string; note: string; tilt: number };
+  /** Hito que se ve siempre sobre el recorrido: cuándo pasa algo que importa (tiempo o pago). */
+  milestone?: string;
+  /** Palabra corta para la línea en el celular, donde no cabe el título. */
+  short: string;
 }
 
 export const processSection = {
   title: 'De la primera conversación a tu web en línea',
+  /** Quién está detrás: aquí se lee como garantía, no como presentación. */
+  lead: 'Cada paso lo hago yo, Javier Urbina. Sin intermediarios ni pasar de mano en mano.',
+  next: 'Siguiente paso',
   steps: [
     {
       title: 'Conversamos.',
+      short: 'Charla',
+      milestone: 'sin costo',
       description: 'Me cuentas tu negocio y qué necesitas, por WhatsApp o en una llamada.',
     },
     {
-      title: 'Propuesta, en 24 horas.',
-      description: 'Te envío el alcance, el plazo y un precio cerrado.',
-      revision: {
-        replaced: 'en unos días',
-        note: '↑ esto lo cumplo, de lunes a viernes',
-        tilt: -3,
-      },
+      title: 'Presupuesto, en 24 horas.',
+      short: 'Precio',
+      description:
+        'Te envío lo que entendí de tu negocio, qué incluye, el plazo y un precio cerrado. Sin diseño todavía: eso parte cuando dices que sí.',
+      milestone: '24 h',
     },
     {
-      title: 'Diseño y desarrollo, 2 a 3 semanas.',
-      description: 'Ves avances y me das tu opinión. Te explico cada decisión.',
+      title: 'Diseño y desarrollo, en el plazo acordado.',
+      short: 'Diseño',
+      milestone: 'pagas 50 %',
+      description: 'Con el 50 % parto. Ves avances y me das tu opinión. Te explico cada decisión.',
     },
     {
       title: 'Lanzamiento.',
-      description: 'Tu web queda en línea, a tu nombre, y te enseño a usarla.',
+      short: 'Entrega',
+      milestone: 'pagas 50 %',
+      description:
+        'Pagas la segunda mitad, tu web queda en línea, a tu nombre, y te enseño a usarla.',
     },
     {
       title: '30 días de ajustes incluidos.',
+      short: 'Ajustes',
       description: 'Si algo no quedó como esperabas, lo arreglamos.',
-      revision: { replaced: 'garantía', note: '↑ sin letra chica', tilt: 2 },
+      milestone: '30 días',
     },
   ] satisfies ProcessStep[],
 };
@@ -204,7 +228,7 @@ export const processSection = {
 export const closingSection = {
   title: '¿El siguiente eres tú?',
   /** La frase en español pegada a la firma; también es la etiqueta del campo. */
-  help: 'Escribe cómo quieres que esté tu negocio y te armo el mensaje.',
+  help: '¿Cómo quieres que esté tu negocio? Escribe una palabra, como online o visible, y te armo el mensaje.',
   previewLabel: 'Así llega a mi WhatsApp',
   photoAlt: 'Javier Urbina Rathgeb',
   button: 'Enviar por WhatsApp',
@@ -213,12 +237,19 @@ export const closingSection = {
 };
 
 /** La palabra va sola y citada, para no mezclar idiomas dentro de la frase. */
-export const wordMessage = (word: string) =>
-  `Hola Javier, vengo de tu sitio. Mi palabra: “${word}”. ¿Conversamos?`;
+/** Si eligió su situación en Servicios, el mensaje la lleva: así sé qué responder. */
+export const wordMessage = (word: string, situation = '') =>
+  `Hola Javier, vengo de tu sitio. ${situation ? `Hoy, ${situation}. ` : ''}Mi palabra: “${word}”. ¿Conversamos?`;
+
+/** Clave de sessionStorage con la situación elegida en Servicios ({ id, fill }). */
+export const situationKey = 'ur:situation';
 
 export const contactForm = {
   title: '¿Prefieres escribir con calma?',
   intro: 'Usa el formulario. Respondo en el día, de lunes a viernes.',
+  /** Agencias: segunda línea de negocio, discreta. */
+  agencies:
+    '¿Eres agencia y necesitas quien construya tus diseños? También trabajo así. Escríbeme.',
   endpoint: 'https://api.web3forms.com/submit',
   // Clave de Web3Forms (pública por diseño). [Pendiente: se carga en Vercel.]
   accessKey: import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '',
@@ -229,7 +260,7 @@ export const contactForm = {
     need: '¿Qué necesitas?',
     message: 'Cuéntame un poco',
   },
-  needOptions: ['Sitio nuevo', 'Rediseño', 'Autoadministrable', 'A medida', 'Otro'],
+  needOptions: ['Landing', 'Sitio nuevo', 'Rediseño', 'Sitio con tienda', 'Otro'],
   submit: 'Enviar mensaje',
   sending: 'Enviando…',
   success: 'Listo, recibí tu mensaje. Te respondo en el día.',

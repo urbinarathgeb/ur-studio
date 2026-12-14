@@ -43,6 +43,10 @@
 }
 
 :root {
+  /* El ">" del logo: el espacio entre la u y la r, medido del SVG (LogoUr). No es un ">" literal:
+     los brazos se afinan hacia la punta y la punta va bajo el centro (57 %). Proporción 0,404. */
+  --ur-chev: polygon(0 0, 76.5% 0, 100% 57.1%, 76.9% 100%, 1.2% 100%, 78.1% 57.1%);
+  --ur-chev-ratio: 0.404;
   --ink: var(--color-ink);
   --ink-soft: var(--color-ink-soft);
   --paper: var(--color-paper);
@@ -118,8 +122,9 @@
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
+  /* El foco en el color del texto de la escena: el menta no llega a 3:1 sobre las escenas claras. */
   &:focus-visible {
-    outline: 2px solid var(--sig);
+    outline: 2px solid var(--tx, var(--ink));
     outline-offset: 2px;
   }
 }

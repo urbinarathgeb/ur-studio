@@ -1,12 +1,12 @@
 ---
 // Hero de v2: una presentación de marca guiada por el scroll y, al terminar, la firma.
 // "UR studio" → la u y la r del logo viajan a "urbina rathgeb" → a "you are" → vuelven
-// a la firma "UR ___", donde la palabra pasa una vez por los cuatro servicios y se queda en una.
+// a la firma "UR ___", donde la palabra pasa con el scroll por los cuatro servicios y se queda en una.
 // La presentación se ve una vez por visita: al llegar a la firma (o con Saltar, o navegando) se cierra
 // y el hero pasa a ser una escena normal. Mientras corre, la navegación no se ve.
 // Sin JavaScript o con movimiento reducido se ve directo la firma, como una escena normal.
 import LogoUr from './LogoUr.astro';
-import { services, hero } from '../data/home';
+import { heroWords, hero } from '../data/home';
 
 interface Props {
   /** Puntos de encaje extra que reserva v2 para el largo de la presentación. */
@@ -16,9 +16,9 @@ const { beats } = Astro.props;
 
 const start = Math.max(
   0,
-  services.findIndex((s) => s.id === 'self-managed'),
+  heroWords.findIndex((w) => w.word === 'in control'),
 );
-const first = services[start]!;
+const first = heroWords[start]!;
 ---
 
 <section
@@ -47,36 +47,29 @@ const first = services[start]!;
       </span>
     </h1>
     <div class="rest lede" data-rest>
-      <p class="service" data-service>
-        {first.name}
+      {/* La frase en español pegada a la firma: traduce la palabra y cambia con ella. */}
+      <p class="phrase" aria-live="polite" data-phrase>
+        {first.phrase}
       </p>
-      <div aria-live="polite">
-        <p class="phrase" data-phrase>
-          {first.phrase}
-        </p>
-        <p class="summary" data-summary>
-          {first.summary}
-        </p>
+      <p class="intro">{hero.intro}</p>
+      <div class="acts">
+        <a class="pill pill-solid" href="#contacto" data-jump="4">
+          {hero.whatsapp} <span class="tri"></span>
+        </a>
       </div>
+      {/* Las palabras van aparte, en la esquina: son un guiño, no compiten con el texto. */}
       <div class="hero-words" role="group" aria-label="Cambia la palabra">
-        {services.map((s, i) => (
+        {heroWords.map((s, i) => (
           <button
             type="button"
             lang="en"
             aria-pressed={i === start ? 'true' : 'false'}
             data-word={s.word}
-            data-name={s.name}
             data-phrase={s.phrase}
-            data-summary={s.summary}
           >
             {s.word}
           </button>
         ))}
-      </div>
-      <div class="acts">
-        <a class="pill pill-solid" href="#contacto" data-jump="4">
-          {hero.whatsapp} <span class="tri"></span>
-        </a>
       </div>
     </div>
   </div>
@@ -206,26 +199,33 @@ const first = services[start]!;
     margin-top: 24px;
     max-width: 36em;
   }
-  .service {
-    font-size: 15px;
-    color: var(--ink-soft);
-  }
   .phrase {
-    margin-top: 2px;
-    font-size: clamp(22px, 2.4vw, 32px);
+    font-size: clamp(24px, 2.8vw, 38px);
     font-weight: 600;
     letter-spacing: -0.02em;
   }
-  .summary {
-    margin-top: 6px;
+  .intro {
     max-width: 30em;
+    margin-top: 28px;
+    font-size: clamp(17px, 1.5vw, 20px);
+    line-height: 1.4;
     color: var(--ink-soft);
   }
   .hero-words {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 4px 16px;
-    margin-top: 14px;
+    margin-top: 28px;
+  }
+  /* En escritorio, en la esquina inferior: alineadas con el botón de arriba a la derecha. */
+  @media (min-width: 761px) {
+    .hero-words {
+      position: absolute;
+      right: 0;
+      bottom: 24px;
+      margin: 0;
+    }
   }
   .hero-words button {
     padding: 6px 0;
@@ -249,15 +249,7 @@ const first = services[start]!;
     outline-offset: 2px;
   }
   .acts {
-    margin-top: 16px;
-  }
-  /* Mientras la palabra gira, solo está "UR ___": todo lo demás aparece con la palabra final. */
-  .lede {
-    transition: opacity 0.4s;
-  }
-  .hero[data-spinning] .lede {
-    opacity: 0;
-    transition: none;
+    margin-top: 20px;
   }
   .morph,
   .actors,
@@ -430,9 +422,7 @@ const first = services[start]!;
     const slot = hero.querySelector<HTMLElement>('[data-slot]')!;
     const word = hero.querySelector<HTMLElement>('[data-word]')!;
     const wordText = hero.querySelector<HTMLElement>('[data-word-text]')!;
-    const service = hero.querySelector<HTMLElement>('[data-service]')!;
     const phrase = hero.querySelector<HTMLElement>('[data-phrase]')!;
-    const summary = hero.querySelector<HTMLElement>('[data-summary]')!;
     const rest = hero.querySelector<HTMLElement>('[data-rest]')!;
     const buttons = [...hero.querySelectorAll<HTMLButtonElement>('.hero-words button')];
     const morph = hero.querySelector<HTMLElement>('[data-morph]')!;
@@ -449,44 +439,30 @@ const first = services[start]!;
     const active = () => root.classList.contains('staged') && root.hasAttribute('data-intro');
     const endTop = () => snaps[beats]?.offsetTop ?? innerHeight * beats;
 
-    // La ruleta: al llegar a la firma, la palabra pasa una vez por los cuatro servicios, cada vez más
-    // lento, y se queda en la elegida. Solo cambia el hueco; la frase y el resto ya son de la final.
+    // Al llegar a la firma, con el mismo scroll, la palabra pasa una vez por los cuatro servicios y se
+    // queda en la elegida. Es parte del recorrido: se devuelve al subir y nunca corre sola.
     let current = start;
-    let spinT = 0;
-    let spun = false;
-    const stopSpin = () => {
-      clearTimeout(spinT);
-      spinT = 0;
-      hero.removeAttribute('data-spinning');
-      word.textContent = buttons[current]!.dataset['word']!;
+    const order = [...buttons.keys()].map((k) => (current + 1 + k) % buttons.length);
+    const wordAt = (p: number) => {
+      const k = clamp((p - 0.8) / (0.94 - 0.8));
+      return order[Math.min(order.length - 1, Math.floor(k * order.length))]!;
     };
-    const spin = () => {
-      if (spun || still.matches) return;
-      spun = true;
-      hero.setAttribute('data-spinning', '');
-      const order = [...buttons.keys()].map((k) => (current + 1 + k) % buttons.length);
-      const waits = [140, 170, 220, 320];
-      let k = 0;
-      const next = () => {
-        word.textContent = buttons[order[k]!]!.dataset['word']!;
-        k++;
-        if (k < order.length) spinT = window.setTimeout(next, waits[k - 1]);
-        else stopSpin();
-      };
-      spinT = window.setTimeout(next, 260);
+    let shown = -1;
+    const showWord = (i: number) => {
+      if (i === shown) return;
+      shown = i;
+      word.textContent = buttons[i]!.dataset['word']!;
     };
 
     // La palabra elegida.
     const pick = (i: number) => {
-      stopSpin();
       current = i;
+      shown = i;
       const b = buttons[i]!;
       buttons.forEach((o, j) => o.setAttribute('aria-pressed', String(j === i)));
       word.textContent = b.dataset['word']!;
       wordText.textContent = b.dataset['word']!;
-      service.textContent = b.dataset['name']!;
       phrase.textContent = b.dataset['phrase']!;
-      summary.textContent = b.dataset['summary']!;
     };
     buttons.forEach((b, i) => {
       b.addEventListener('click', () => pick(i));
@@ -559,10 +535,41 @@ const first = services[start]!;
     const grow = (line: HTMLElement, k: number) =>
       line.querySelectorAll<HTMLElement>('.x').forEach((x) => (x.style.maxWidth = `${k * 6}em`));
 
+    // Alto al llegar: el impulso del mismo gesto (rueda, trackpad, dedo) no sigue de largo a la
+    // escena siguiente. La firma se queda hasta que el gesto termina; el próximo scroll sí avanza.
+    const QUIET = 350;
+    let holdT = 0;
+    let holding = false;
+    const release = () => {
+      holding = false;
+      removeEventListener('wheel', absorb);
+      removeEventListener('touchmove', absorb);
+      removeEventListener('scroll', pin);
+    };
+    const extend = () => {
+      clearTimeout(holdT);
+      holdT = window.setTimeout(release, QUIET);
+    };
+    const absorb = (e: Event) => {
+      if (!holding) return;
+      e.preventDefault();
+      extend();
+    };
+    const pin = () => {
+      if (holding && scrollY !== 0) scrollTo({ top: 0, behavior: 'instant' });
+    };
+    const hold = () => {
+      if (scrollY > 2) return; // ya siguió con intención (por ejemplo, con el teclado)
+      holding = true;
+      addEventListener('wheel', absorb, { passive: false });
+      addEventListener('touchmove', absorb, { passive: false });
+      addEventListener('scroll', pin);
+      extend();
+    };
+
     skip.addEventListener('click', (e) => {
       e.preventDefault();
       close(true);
-      spin();
     });
     // Navegar (logo, rueda, Escríbeme) también da la presentación por vista.
     document
@@ -582,7 +589,9 @@ const first = services[start]!;
       studio.style.opacity = '';
       studio.style.transform = '';
       hint.style.opacity = '';
+      skip.style.visibility = '';
       morph.style.visibility = '';
+      showWord(current);
       actors.forEach((a) => (a.style.visibility = 'hidden'));
     };
     const render = () => {
@@ -662,13 +671,16 @@ const first = services[start]!;
       slot.style.opacity = String(show);
       slot.style.transform = `scaleX(${lerp(0.2, 1, show)})`;
       slot.style.transformOrigin = 'left';
-      // El resto del hero espera a que la palabra termine de girar.
-      rest.style.opacity = '0';
+      // La palabra pasa por los servicios con el scroll; el resto entra cuando se queda.
+      showWord(wordAt(p));
+      rest.style.opacity = String(seg(p, 0.93, 1));
+      // "Saltar" ya no sirve cuando la firma está armada: se va antes de que entren las palabras.
+      skip.style.visibility = p > 0.9 ? 'hidden' : '';
 
-      // Llegó a la firma: la presentación queda vista y la palabra gira una vez.
+      // Llegó a la firma: la presentación queda vista.
       if (target >= 1 && p > 0.995) {
         close(false);
-        spin();
+        hold();
       }
     };
     const loop = () => {
@@ -684,8 +696,6 @@ const first = services[start]!;
       lastW = innerWidth;
       measured = false;
     });
-    // Sin presentación: la ruleta corre al entrar, si el hero está en pantalla.
-    if (!root.hasAttribute('data-intro') && scrollY < innerHeight / 2) spin();
     requestAnimationFrame(loop);
   }
 </script>
