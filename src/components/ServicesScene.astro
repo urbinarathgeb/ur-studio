@@ -329,11 +329,11 @@ const schemaCss =
     .svc[data-state='answer'] .svc-opt[aria-expanded='true'] .svc-sit::after {
       content: '';
       display: inline-block;
-      width: 0.5em;
-      height: 0.8em;
+      width: calc(0.85em * var(--ur-chev-ratio));
+      height: 0.85em;
       margin-left: 0.45em;
       background: var(--select-strong);
-      clip-path: polygon(0 0, 34% 0, 100% 50%, 34% 100%, 0 100%, 66% 50%);
+      clip-path: var(--ur-chev);
     }
     .svc[data-state='answer'] .svc-panel {
       grid-column: 2;
