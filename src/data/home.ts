@@ -247,6 +247,9 @@ export const situationKey = 'ur:situation';
 export const contactForm = {
   title: '¿Prefieres escribir con calma?',
   intro: 'Usa el formulario. Respondo en el día, de lunes a viernes.',
+  /** Agencias: segunda línea de negocio, discreta. */
+  agencies:
+    '¿Eres agencia y necesitas quien construya tus diseños? También trabajo así. Escríbeme.',
   endpoint: 'https://api.web3forms.com/submit',
   // Clave de Web3Forms (pública por diseño). [Pendiente: se carga en Vercel.]
   accessKey: import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '',
