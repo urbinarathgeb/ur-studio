@@ -1,70 +1,80 @@
 // Contenido del home. Fuente: pestaña Textos del documento del proyecto.
 // Lo pendiente va entre corchetes.
 
-export type AccentColor = 'blue' | 'yellow' | 'orange' | 'pink';
-
 export interface Service {
   id: string;
   /** Cómo lo diría el cliente: con esto elige en Servicios. */
   situation: string;
   name: string;
-  color: AccentColor;
-  word: string;
   phrase: string;
   summary: string;
+  /** Responde una objeción; no repite el resumen. */
   note: string;
   fromPrice: string;
+  time: string;
 }
 
+// Todo es a medida: "a medida" es la promesa de todos, no un servicio. Fuente: pestaña Oferta.
 export const services: Service[] = [
   {
-    id: 'new-sites',
+    id: 'landing',
+    situation: 'Necesito algo simple para partir',
+    name: 'Landing',
+    phrase: 'Una página que te presenta y te trae mensajes.',
+    summary:
+      'Una página con un solo objetivo: que te escriban. Cuenta qué haces, por qué elegirte y termina en un botón para hablarte. Los textos los escribo yo.',
+    note: 'textos incluidos',
+    fromPrice: '$350.000',
+    time: '1 a 2 semanas',
+  },
+  {
+    id: 'new-site',
     situation: 'Todavía no tengo web',
-    name: 'Sitios nuevos',
-    color: 'blue',
-    word: 'online',
+    name: 'Sitio nuevo',
     phrase: 'Tu negocio, en internet.',
     summary:
-      'Un sitio claro, rápido en el celular y fácil de encontrar en Google, para que quien te busca te encuentre y te escriba.',
-    note: 'listo en 2 a 3 semanas',
-    fromPrice: '$350.000',
+      'Las secciones que tu negocio necesita, diseñadas para tu marca y no sacadas de una plantilla. Rápido en el celular y fácil de encontrar en Google.',
+    note: 'dominio y hosting a tu nombre',
+    fromPrice: '$650.000',
+    time: '3 a 4 semanas',
   },
   {
-    id: 'redesigns',
+    id: 'redesign',
     situation: 'Tengo web, pero nadie me escribe',
-    name: 'Rediseños',
-    color: 'yellow',
-    word: 'visible',
+    name: 'Rediseño',
     phrase: 'Que te vean y te entiendan.',
     summary:
-      'Tomo tu web actual y la ordeno: menos texto que nadie lee, más razones para escribirte. Tu dominio se mantiene.',
-    note: 'sin partir de cero',
-    fromPrice: '$300.000',
-  },
-  {
-    id: 'self-managed',
-    situation: 'Quiero hacer los cambios yo',
-    name: 'Autoadministrables',
-    color: 'orange',
-    word: 'in control',
-    phrase: 'Los cambios los haces tú.',
-    summary:
-      'Un panel simple para cambiar textos, fotos y servicios sin depender de nadie. Te explico cómo usarlo.',
-    note: 'sin llamar a nadie',
+      'Repienso tu web desde cero: qué dice, cómo se ordena y cómo se ve, para que más gente te escriba. Tu dominio se mantiene.',
+    note: 'da igual si hoy está en Wix o WordPress',
     fromPrice: '$650.000',
+    time: '3 a 4 semanas',
   },
   {
-    id: 'custom',
-    situation: 'Necesito algo que no existe',
-    name: 'A medida',
-    color: 'pink',
-    word: 'growing',
-    phrase: 'Tu negocio, más ordenado.',
+    id: 'store',
+    situation: 'Quiero vender por internet',
+    name: 'Sitio con tienda',
+    phrase: 'Tu catálogo, a un mensaje de venderse.',
     summary:
-      'Sistemas chicos para procesos concretos: pedidos, producción, protocolos. Hechos para cómo trabajas tú.',
-    note: 'empezamos chico',
-    fromPrice: '$900.000',
+      'Tus productos con pedido por WhatsApp o pago con Mercado Pago o Flow, sin pelearte con plataformas caras.',
+    note: 'sin mensualidad de plataforma',
+    fromPrice: '$1.000.000',
+    time: '4 a 6 semanas',
   },
+];
+
+/** Lo que se suma a cualquier servicio; va bajo el precio de cada respuesta. */
+export const serviceExtras = {
+  addOns:
+    'Puedes sumarle un panel para hacer los cambios tú (+ $250.000) o algo especial, como reservas o un cotizador, que vemos juntos.',
+  terms: 'Precio final con boleta. Incluye 30 días de ajustes.',
+};
+
+/** Las palabras de la firma en el hero, cada una con su frase en español pegada. */
+export const heroWords = [
+  { word: 'online', phrase: 'Tu negocio, en internet.' },
+  { word: 'visible', phrase: 'Que te vean y te entiendan.' },
+  { word: 'in control', phrase: 'Los cambios los haces tú.' },
+  { word: 'growing', phrase: 'Tu catálogo, a un mensaje de venderse.' },
 ];
 
 // Configuración que viene de las variables de entorno (ver .env.example).
@@ -238,7 +248,7 @@ export const contactForm = {
     need: '¿Qué necesitas?',
     message: 'Cuéntame un poco',
   },
-  needOptions: ['Sitio nuevo', 'Rediseño', 'Autoadministrable', 'A medida', 'Otro'],
+  needOptions: ['Landing', 'Sitio nuevo', 'Rediseño', 'Sitio con tienda', 'Otro'],
   submit: 'Enviar mensaje',
   sending: 'Enviando…',
   success: 'Listo, recibí tu mensaje. Te respondo en el día.',

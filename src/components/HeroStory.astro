@@ -6,7 +6,7 @@
 // y el hero pasa a ser una escena normal. Mientras corre, la navegación no se ve.
 // Sin JavaScript o con movimiento reducido se ve directo la firma, como una escena normal.
 import LogoUr from './LogoUr.astro';
-import { services, hero } from '../data/home';
+import { heroWords, hero } from '../data/home';
 
 interface Props {
   /** Puntos de encaje extra que reserva v2 para el largo de la presentación. */
@@ -16,9 +16,9 @@ const { beats } = Astro.props;
 
 const start = Math.max(
   0,
-  services.findIndex((s) => s.id === 'self-managed'),
+  heroWords.findIndex((w) => w.word === 'in control'),
 );
-const first = services[start]!;
+const first = heroWords[start]!;
 ---
 
 <section
@@ -59,7 +59,7 @@ const first = services[start]!;
       </div>
       {/* Las palabras van aparte, en la esquina: son un guiño, no compiten con el texto. */}
       <div class="hero-words" role="group" aria-label="Cambia la palabra">
-        {services.map((s, i) => (
+        {heroWords.map((s, i) => (
           <button
             type="button"
             lang="en"
