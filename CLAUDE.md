@@ -20,7 +20,7 @@ Sitio de UR studio, estudio de diseño y desarrollo web en Santiago, Chile.
 - Estilos: Tailwind para lo estático, CSS propio dentro del componente para los mecanismos (ver `DESIGN.md`, Estilos). Tailwind sin su reset (preflight).
 - Calidad de código: TypeScript estricto (`astro/tsconfigs/strictest`), ESLint (Astro + jsx-a11y estricto), Prettier (plugins Astro y Tailwind), `.editorconfig`. **`pnpm check`** corre `astro check`, ESLint y Prettier; se corre al cerrar cada sección y debe quedar en cero. `pnpm format` formatea. Sin ganchos de pre-commit.
 - TypeScript 6 fijo: `astro check` aún no soporta TypeScript 7.
-- Fuentes servidas desde el sitio, sin Google Fonts: Parkinsans vía Fontsource; Shantell es una instancia propia en `public/fonts/shantell-sans-note.woff2` (INFM 25, BNCE 0, wght 340, latín), generada con `fonttools varLib.instancer` desde `@fontsource-variable/shantell-sans` (`latin-full-italic`).
+- Fuentes servidas desde el sitio, sin Google Fonts: Parkinsans vía Fontsource, la única familia. `public/fonts/shantell-sans-note.woff2` ya no se carga: solo lo usa `scripts/og.py`, que hace la imagen para compartir con la marca anterior (por rehacer).
 - Interacción con scripts propios de Astro, sin frameworks. La presentación del hero se ve una vez por visita; `?intro` en la dirección la repite.
 - Formulario: Web3Forms (sin servidor; la clave de acceso es pública por diseño). Antispam con honeypot, sin captcha. Debe funcionar sin JavaScript.
 - Variables de entorno públicas en `.env.example` (tipadas en `src/env.d.ts`): `PUBLIC_PREVIEW=true` marca la versión de prueba (el formulario avisa en vez de enviar y el sitio no se indexa); `PUBLIC_WEB3FORMS_KEY`, `PUBLIC_WHATSAPP_NUMBER` y `PUBLIC_SITE_URL` se cargan en Vercel.
@@ -29,7 +29,7 @@ Sitio de UR studio, estudio de diseño y desarrollo web en Santiago, Chile.
 
 ## Calidad
 
-- Mobile primero; se valida en el navegador a 320, 390, 768 y 1440. Nada se desborda: los textos largos bajan de línea.
+- Mobile primero; se valida en el navegador a 320, 390, 768 y 1440, y en escritorio bajo (1280×640 y 1470×845: notebooks con las barras del navegador). Nada se desborda ni se corta: los textos largos bajan de línea.
 - Accesible: contraste AA mínimo, teclado, foco visible, `prefers-reduced-motion`.
 - Ninguna información importante depende de una animación; la página se lee completa sin JavaScript.
 - Carga rápida.

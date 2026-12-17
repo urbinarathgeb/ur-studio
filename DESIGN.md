@@ -2,7 +2,7 @@
 
 Cómo se traduce la marca de UR studio al sitio. Las reglas de código (stack, convenciones, calidad) están en `CLAUDE.md`.
 
-> Estado: el sistema "tech first" (rediseño v2) es la base vigente del sitio. Parte de lo que sigue es provisorio y falta llevarlo al Figma de marca y a Decisiones (ver "Pendiente").
+> Estado: el sistema "tech first" (rediseño v2) es la base vigente del sitio y está anotado en Decisiones (10 dic 2026). Mientras la pestaña Marca y el Figma de marca no se reescriban, este archivo es la referencia de marca para construir (ver "Pendiente").
 
 ## Principios
 
@@ -26,16 +26,11 @@ Paleta verde noche y menta (Figma ur-studio_web, sistema 2080:2). Tokens en `src
 | `border`         | `#BAC6C3` | Líneas y bordes                                   |
 | `link`           | `#2F6E54` | Enlaces                                           |
 
-Las escenas usan roles (`--bg`, `--tx`, `--mu`, `--line`, `--sig`) que apuntan a esos tokens. Cada escena tiene su luz: Inicio y Proyectos en papel (las grabaciones son claras), Servicios y Contacto en tinta (de noche), Proceso en menta pálido. Sin degradados; la única sombra es la plana de los bloques (excepción por anotar en Decisiones).
+Las escenas usan roles (`--bg`, `--tx`, `--mu`, `--line`, `--sig`) que apuntan a esos tokens. Cada escena tiene su luz: Inicio y Proyectos en papel (las grabaciones son claras), Servicios y Contacto en tinta (de noche), Proceso en menta pálido. Sin degradados; la única sombra es la plana de los bloques (excepción anotada en Decisiones).
 
 ## Tipografía
 
-| Familia               | Uso                                     |
-| --------------------- | --------------------------------------- |
-| Parkinsans (variable) | Todo el texto                           |
-| Shantell Sans (nota)  | Solo el campo de la palabra en Contacto |
-
-Shantell se sirve como instancia fija en `public/fonts/shantell-sans-note.woff2`.
+Parkinsans (variable) para todo el texto, servida desde el sitio vía Fontsource. Shantell Sans salió con el sistema tech first: ninguna pieza la usa y no se carga.
 
 ## Recursos y componentes
 
@@ -69,4 +64,4 @@ Etiquetas en mayúsculas, metadatos con puntos medios, numeración 01/02 sin sec
 
 ## Pendiente
 
-- Llevar a Figma de marca y a Decisiones: paleta verde, logo "tech first", firma "UR ___" en el hero, sombra plana. El destacador, el estuche y los colores por servicio ya no se usan.
+- Llevar al Figma de marca y reescribir con eso la pestaña Marca: paleta verde, logo "tech first", firma "UR ___", forma ">", sombra plana. El destacador, el estuche, los colores por servicio, las notas en grafito y Shantell ya no se usan.
