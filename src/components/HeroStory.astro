@@ -6,7 +6,7 @@
 // y el hero pasa a ser una escena normal. Mientras corre, la navegación no se ve.
 // Sin JavaScript o con movimiento reducido se ve directo la firma, como una escena normal.
 import LogoUr from './LogoUr.astro';
-import { heroWords, hero } from '../data/home';
+import { heroWords, hero, whatsappUrl } from '../data/home';
 
 interface Props {
   /** Puntos de encaje extra que reserva v2 para el largo de la presentación. */
@@ -55,8 +55,9 @@ const first = heroWords[start]!;
       </p>
       <p class="intro">{hero.intro}</p>
       <div class="acts">
-        <a class="pill pill-solid" href="#contacto" data-jump="4">
+        <a class="pill pill-solid" href={whatsappUrl(hero.message)} target="_blank" rel="noopener">
           {hero.whatsapp} <span class="tri"></span>
+          <span class="sr-only"> (se abre en otra pestaña)</span>
         </a>
       </div>
       {/* Las palabras van aparte, en la esquina: son un guiño, no compiten con el texto. */}

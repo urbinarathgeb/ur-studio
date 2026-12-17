@@ -2,11 +2,10 @@
 // Escena Servicios: parte con una pregunta; al elegir, el título pasa a ser tu respuesta, las
 // opciones se achican a una columna, la respuesta crece y un esquema de lo que recibes se
 // reacomoda según el servicio.
-import { services, serviceExtras, whatsappUrl } from '../data/home';
+import { services, serviceExtras, siteMessage, whatsappUrl } from '../data/home';
 
 const lower = (t: string) => t[0]!.toLowerCase() + t.slice(1);
-const message = (situation: string) =>
-  `Hola Javier, te escribo desde tu web. ${situation}. ¿Conversamos?`;
+const message = (situation: string) => siteMessage(`${situation}.`, '¿Conversamos?');
 const timeText = (s: (typeof services)[number]) => `En ${s.time}, ${s.note}.`;
 
 // Esquemas: los mismos 9 bloques, ubicados distinto en cada servicio (left, top, width, height en %).
