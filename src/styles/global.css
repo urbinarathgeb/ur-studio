@@ -5,15 +5,6 @@
 @import 'tailwindcss/utilities.css' layer(utilities);
 @import '@fontsource-variable/parkinsans/wght.css';
 
-/* Shantell Sans fijada en INFM 25, BNCE 0, wght 340 (ver DESIGN.md, Tipografía). */
-@font-face {
-  font-family: 'Shantell Note';
-  font-style: italic;
-  font-weight: 340;
-  font-display: swap;
-  src: url('/fonts/shantell-sans-note.woff2') format('woff2');
-}
-
 /* Escritorio bajo: un notebook con las barras del navegador (1280×640, 1366×650, y también un
    MacBook Air o Pro: 1470×845, 1512×870). Las escenas aprietan el aire para que todo quepa sin
    desplazarse (short: en las clases). */
@@ -22,7 +13,6 @@
 /* Paleta: verde noche y menta (Figma ur-studio_web, sistema 2080:2). No se inventan valores nuevos. */
 @theme {
   --font-sans: 'Parkinsans Variable', system-ui, sans-serif;
-  --font-note: 'Shantell Note', 'Comic Sans MS', cursive;
 
   /* Móvil hasta 760 px: la rueda baja (max-md: en las clases). */
   --breakpoint-md: 761px;
