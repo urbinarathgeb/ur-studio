@@ -90,8 +90,9 @@ const { scenes } = Astro.props;
     text-decoration: none;
     font-size: 17px;
     color: var(--mu);
-    /* Todas las secciones se leen siempre; la lejanía solo atenúa un poco. */
-    opacity: calc(1 - min(0.35, abs(var(--i) - var(--p, 0)) * 0.1));
+    /* Todas las secciones se leen siempre; la lejanía solo atenúa un poco. El tope (90 %) deja
+       hasta la más lejana sobre 4,5:1, también sobre el menta de Proceso. */
+    opacity: calc(1 - min(0.1, abs(var(--i) - var(--p, 0)) * 0.03));
     transition: color 0.2s;
   }
   .wheel a[aria-current='true'] {
