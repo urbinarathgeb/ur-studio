@@ -545,9 +545,8 @@ const schemaCss =
       o.setAttribute('aria-expanded', String(on));
       panel(o).hidden = !on;
     }
-    // Contacto la recuerda durante esta visita para armar un mensaje útil.
-    const chosen = { id: opt.dataset['svcOpt']!, fill: opt.dataset['fill']! };
-    sessionStorage.setItem(situationKey, JSON.stringify(chosen));
+    // Contacto la recuerda durante esta visita para preseleccionar su formulario.
+    sessionStorage.setItem(situationKey, JSON.stringify({ id: opt.dataset['svcOpt']! }));
     window.dispatchEvent(new CustomEvent('ur:situation'));
   };
   for (const o of opts)

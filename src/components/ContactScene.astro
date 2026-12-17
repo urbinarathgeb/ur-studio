@@ -57,12 +57,12 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
             <span>{closingSection.previewLabel}</span>
           </div>
           <p class="text-[17px] leading-[1.45] wrap-anywhere" aria-live="polite" data-preview>
-            {wordMessage('next')}
+            {wordMessage()}
           </p>
         </div>
         <a
           class="pill pill-solid h-12 justify-center"
-          href={whatsappUrl(wordMessage('next'))}
+          href={whatsappUrl(wordMessage())}
           target="_blank"
           rel="noopener"
           data-wa
@@ -162,33 +162,29 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
   const preview = box.querySelector<HTMLElement>('[data-preview]')!;
   const wa = box.querySelector<HTMLAnchorElement>('[data-wa]')!;
   const need = box.querySelector<HTMLSelectElement>('select[name="need"]');
-  let situation = '';
-  // La situación elegida en Servicios (si hay) entra al mensaje y preselecciona el formulario.
+  // La situación que se tocó en Servicios solo preselecciona el formulario, donde se ve y se cambia.
+  // No entra al mensaje: tocar una opción para ver el precio no es decir que esa es tu situación.
   const readSituation = () => {
+    if (!need) return;
     try {
       const chosen = JSON.parse(sessionStorage.getItem(situationKey) ?? 'null') as {
         id: string;
-        fill: string;
       } | null;
-      if (!chosen) return;
-      situation = chosen.fill;
-      const i = services.findIndex((s) => s.id === chosen.id);
-      if (need && i >= 0) need.selectedIndex = i;
+      const i = chosen ? services.findIndex((s) => s.id === chosen.id) : -1;
+      if (i >= 0) need.selectedIndex = i;
     } catch {
-      situation = '';
+      // Sin acceso a sessionStorage o con un dato roto, el formulario parte en su primera opción.
     }
   };
   const update = () => {
-    const msg = wordMessage(input.value.trim() || 'next', situation);
+    // La palabra es opcional: sin ella, el mensaje sale igual, solo sin "Mi palabra".
+    const msg = wordMessage(input.value.trim());
     preview.textContent = msg;
     wa.href = whatsappUrl(msg);
   };
   input.addEventListener('focus', () => input.select());
   input.addEventListener('input', update);
-  window.addEventListener('ur:situation', () => {
-    readSituation();
-    update();
-  });
+  window.addEventListener('ur:situation', readSituation);
   readSituation();
   update();
 
