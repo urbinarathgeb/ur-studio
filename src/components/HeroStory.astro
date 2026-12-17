@@ -687,6 +687,9 @@ const first = heroWords[start]!;
     };
     const loop = () => {
       render();
+      // Presentación cerrada (o ya vista) y el hero de vuelta en su estado normal: no queda nada que
+      // animar, así que el ciclo se detiene para no gastar batería.
+      if (!root.hasAttribute('data-intro') && !measured) return;
       requestAnimationFrame(loop);
     };
     void document.fonts.ready.then(() => {
