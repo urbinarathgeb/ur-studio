@@ -31,8 +31,10 @@ const first = heroWords[start]!;
 >
   <div class="hcam" data-cam>
     <h1 class="sig" data-sig>
+      {/* Para lectores de pantalla y buscadores: qué hago, y después la firma con su palabra. */}
       <span class="sr-only">
-        UR <span data-word-text>{first.word}</span>
+        UR studio, sitios web para pymes y emprendedores en Chile. UR
+        <span data-word-text>{first.word}</span>.
       </span>
       <span class="mark-wrap" data-mark>
         <LogoUr class="sig-mark" studio={false} />
