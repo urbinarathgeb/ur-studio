@@ -117,26 +117,26 @@ const schemaCss =
             <div class="svc-panel border-line @container border" id={`svc-panel-${s.id}`}>
               <div class="svc-top">
                 <p class="svc-name text-muted text-[15px] max-md:hidden">{s.name}</p>
-                <p class="svc-phrase mt-1 text-[clamp(22px,2.2vw,32px)] leading-[1.15] font-semibold tracking-[-0.02em] max-md:text-[20px]">
+                <p class="svc-phrase mt-1 text-[clamp(22px,2.2vw,32px)] leading-[1.15] font-semibold tracking-[-0.02em] max-md:text-[20px] short:text-[clamp(22px,min(2.2vw,4svh),32px)]">
                   {s.phrase}
                 </p>
-                <p class="svc-summary mt-3 max-w-[44ch] text-[clamp(16px,1.25vw,18px)] leading-[1.45] max-md:mt-1.5 max-md:text-[15px]">
+                <p class="svc-summary mt-3 max-w-[44ch] text-[clamp(16px,1.25vw,18px)] leading-[1.45] max-md:mt-1.5 max-md:text-[15px] short:mt-2">
                   {s.summary}
                 </p>
               </div>
-              <div class="svc-anchor mt-auto pt-6 max-md:pt-3">
-                <p class="svc-price text-[min(64px,10cqi)] leading-none font-semibold tracking-[-0.03em] whitespace-nowrap max-md:text-[min(30px,9.4cqi)]">
+              <div class="svc-anchor mt-auto pt-6 max-md:pt-3 short:pt-3">
+                <p class="svc-price text-[min(64px,10cqi)] leading-none font-semibold tracking-[-0.03em] whitespace-nowrap max-md:text-[min(30px,9.4cqi)] short:text-[min(64px,10cqi,7.5svh)]">
                   desde {s.fromPrice}
                 </p>
                 <p class="svc-time text-muted mt-2 max-md:mt-1 max-md:text-[14px]">
                   En {s.time}, {s.note}.
                 </p>
-                <p class="svc-extra text-muted mt-3.5 max-w-[48ch] text-sm leading-normal max-md:mt-2 max-md:text-[13px]">
+                <p class="svc-extra text-muted mt-3.5 max-w-[48ch] text-sm leading-normal max-md:mt-2 max-md:text-[13px] short:mt-2">
                   <span class="svc-addons max-md:hidden">{serviceExtras.addOns} </span>
                   {serviceExtras.terms}
                 </p>
                 <a
-                  class="pill pill-solid mt-[18px] max-md:mt-3"
+                  class="pill pill-solid mt-[18px] max-md:mt-3 short:mt-3"
                   href={whatsappUrl(message(s.situation))}
                   target="_blank"
                   rel="noopener"
@@ -194,6 +194,12 @@ const schemaCss =
     font-size: clamp(40px, 5vw, 76px);
     line-height: 1.3;
   }
+  /* Escritorio bajo: el título se mide también contra el alto de la pantalla. */
+  @media (min-width: 761px) and (max-height: 900px) {
+    .svc-q {
+      font-size: clamp(36px, min(5vw, 8.5svh), 76px);
+    }
+  }
   .svc-said,
   .svc[data-state='answer'] .svc-ask {
     display: none;
@@ -224,6 +230,14 @@ const schemaCss =
   }
   .svc-meta {
     font-size: 15px;
+  }
+  @media (min-width: 761px) and (max-height: 900px) {
+    .svc-body {
+      margin-top: 12px;
+    }
+    .svc-opt {
+      padding: 11px 0;
+    }
   }
   .svc-opt:hover .svc-sit {
     text-decoration: underline;
@@ -350,6 +364,26 @@ const schemaCss =
       grid-column: 3;
       grid-row: 1 / span 4;
       align-self: center;
+    }
+  }
+
+  /* Escritorio bajo: la caja de la respuesta aprieta su aire; el esquema, al elegir, se mide contra
+     el alto, y con la respuesta abierta sale en las pantallas más bajas: ahí manda que se vean el
+     precio y el botón sin desplazarse. */
+  @media (min-width: 761px) and (max-height: 900px) {
+    .svc-panel {
+      padding: clamp(20px, min(2.4vw, 3.2svh), 36px);
+    }
+    .svc[data-state='choose'] .svc-schema {
+      width: min(100%, 380px, 50svh);
+    }
+  }
+  @media (min-width: 761px) and (max-height: 720px) {
+    .svc[data-state='answer'] .svc-body {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    }
+    .svc[data-state='answer'] .svc-schema {
+      display: none;
     }
   }
 
