@@ -165,7 +165,15 @@ const up = () => {
 for (const el of [hit, ...links]) el.addEventListener('pointerdown', down);
 addEventListener('pointermove', move);
 addEventListener('pointerup', up);
-addEventListener('pointercancel', up);
+// Si el navegador se queda con el gesto (deslizar hacia arriba o abajo sobre la rueda en el
+// celular), la rueda vuelve a la escena actual sin saltar.
+addEventListener('pointercancel', () => {
+  if (!dragging) return;
+  dragging = false;
+  wheel.classList.remove('dragging');
+  if (moved) setWheel(shown);
+  setTimeout(() => (moved = false), 0);
+});
 // Rueda del mouse o trackpad sobre la rueda de navegación: avanza o retrocede una escena.
 hit.addEventListener(
   'wheel',

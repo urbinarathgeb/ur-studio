@@ -144,11 +144,17 @@ const { scenes } = Astro.props;
     .wheel li {
       transform: rotate(calc(var(--i) * var(--step))) translate(-50%, calc(var(--R) * -1 - 40px));
     }
+    /* La franja mide lo que la rueda. Deslizar hacia arriba o abajo cambia de escena, como en el
+       resto de la pantalla (ahí parte el pulgar); hacia los lados gira la rueda. */
     .wheel .hit {
       top: auto;
       right: 0;
       width: auto;
-      height: 112px;
+      height: 84px;
+    }
+    .wheel .hit,
+    .wheel a {
+      touch-action: pan-y;
     }
     .wheel ol {
       transform: rotate(calc(var(--step) * -2));
