@@ -195,25 +195,56 @@ const { scenes } = Astro.props;
   .staged .scene[data-state='over'] {
     z-index: 2;
   }
-  /* El borde del barrido es el del ">" del logo: la punta a 57 % y su mismo ángulo
-     (avanza 0,095 veces el alto de la pantalla). */
+  /* El barrido es el ">" del logo entero, con los puntos de global.css (--chev-*): la escena nueva
+     queda detrás de su borde interior y el menta llena hasta el borde exterior, así se ve la forma
+     del logo, gruesa arriba y abajo y fina en la punta. Su ancho es 0,3 veces el alto de la
+     pantalla: el del logo (0,404) domina demasiado y uno más fino pierde los brazos. */
   .staged {
-    --tip: 9.5svh;
+    --sweep-w: calc(0.3 * 100svh);
   }
   [data-dir='fwd'] .scene[data-state='over'],
   [data-dir='fwd'] .stage::after {
-    --e: calc(var(--r) * (100% + var(--tip)) - var(--tip) + var(--lead, 0%));
-    clip-path: polygon(0 0, var(--e) 0, calc(var(--e) + var(--tip)) 57.1%, var(--e) 100%, 0 100%);
+    --e: calc(var(--r) * (100% + var(--sweep-w)) - var(--sweep-w));
   }
+  [data-dir='fwd'] .scene[data-state='over'] {
+    clip-path: polygon(
+      0 0,
+      var(--e) 0,
+      calc(var(--e) + var(--chev-in-tip) * var(--sweep-w)) var(--chev-tip),
+      calc(var(--e) + var(--chev-in-bottom) * var(--sweep-w)) 100%,
+      0 100%
+    );
+  }
+  [data-dir='fwd'] .stage::after {
+    clip-path: polygon(
+      0 0,
+      calc(var(--e) + var(--chev-out-top) * var(--sweep-w)) 0,
+      calc(var(--e) + var(--sweep-w)) var(--chev-tip),
+      calc(var(--e) + var(--chev-out-bottom) * var(--sweep-w)) 100%,
+      0 100%
+    );
+  }
+  /* Hacia atrás, el mismo ">" en espejo. */
   [data-dir='back'] .scene[data-state='over'],
   [data-dir='back'] .stage::after {
-    --e: calc((1 - var(--r)) * (100% + var(--tip)) - var(--lead, 0%));
+    --e: calc(100% - var(--r) * (100% + var(--sweep-w)) + var(--sweep-w));
+  }
+  [data-dir='back'] .scene[data-state='over'] {
     clip-path: polygon(
-      var(--e) 0,
       100% 0,
-      100% 100%,
-      var(--e) 100%,
-      calc(var(--e) - var(--tip)) 57.1%
+      var(--e) 0,
+      calc(var(--e) - var(--chev-in-tip) * var(--sweep-w)) var(--chev-tip),
+      calc(var(--e) - var(--chev-in-bottom) * var(--sweep-w)) 100%,
+      100% 100%
+    );
+  }
+  [data-dir='back'] .stage::after {
+    clip-path: polygon(
+      100% 0,
+      calc(var(--e) - var(--chev-out-top) * var(--sweep-w)) 0,
+      calc(var(--e) - var(--sweep-w)) var(--chev-tip),
+      calc(var(--e) - var(--chev-out-bottom) * var(--sweep-w)) 100%,
+      100% 100%
     );
   }
   .staged .scene[data-state='over'] .in {
@@ -225,7 +256,6 @@ const { scenes } = Astro.props;
     inset: 0;
     z-index: 1;
     background: var(--sig);
-    --lead: 1.2%;
     visibility: var(--wipe, hidden);
     pointer-events: none;
   }
