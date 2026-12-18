@@ -28,12 +28,14 @@ export const services: Service[] = [
     time: '1 a 2 semanas',
   },
   {
-    id: 'new-site',
-    situation: 'Todavía no tengo web',
-    name: 'Sitio nuevo',
-    phrase: 'Tu negocio, en internet.',
+    id: 'site',
+    // Landing y sitio se distinguen por cuánto hay que mostrar, no por tener o no web.
+    situation: 'Quiero mostrar todo lo que hago',
+    name: 'Sitio',
+    // En celulares bajos el resumen no cabe: la frase sola tiene que marcar la diferencia con la landing.
+    phrase: 'Varias páginas, una para cada cosa que haces.',
     summary:
-      'Las secciones que tu negocio necesita, diseñadas para tu marca y no sacadas de una plantilla. Rápido en el celular y fácil de encontrar en Google.',
+      'Tus servicios, tus trabajos y cómo llegar. Diseñado para tu marca, no sacado de una plantilla, y fácil de encontrar en Google.',
     note: 'dominio y hosting a tu nombre',
     fromPrice: '$650.000',
     time: '3 a 4 semanas',
@@ -268,7 +270,7 @@ export const contactForm = {
     need: '¿Qué necesitas?',
     message: 'Cuéntame un poco',
   },
-  needOptions: ['Landing', 'Sitio nuevo', 'Rediseño', 'Sitio con tienda', 'Otro'],
+  needOptions: ['Landing', 'Sitio', 'Rediseño', 'Sitio con tienda', 'Otro'],
   submit: 'Enviar mensaje',
   sending: 'Enviando…',
   success: 'Listo, recibí tu mensaje. Te respondo en el día.',
