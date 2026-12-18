@@ -123,6 +123,9 @@ export interface ClientProject {
   url?: string;
   /** Destacado: aparece en la escena Proyectos de la home. El resto, solo en todos los proyectos. */
   featured?: boolean;
+  /** Tiene sus grabaciones en public/proyectos (<id>-escritorio y <id>-movil, en .mp4 y .jpg).
+      Sin grabaciones no se muestra en ninguna parte, para que no quede un marcador a la vista. */
+  recorded?: boolean;
 }
 
 export interface OwnProject {
@@ -135,6 +138,9 @@ export interface OwnProject {
   note?: string;
   /** Destacado: aparece en la escena Proyectos de la home. El resto, solo en todos los proyectos. */
   featured?: boolean;
+  /** Tiene sus grabaciones en public/proyectos (<id>-escritorio y <id>-movil, en .mp4 y .jpg).
+      Sin grabaciones no se muestra en ninguna parte, para que no quede un marcador a la vista. */
+  recorded?: boolean;
 }
 
 export const projects = {
@@ -152,6 +158,7 @@ export const projects = {
         imageAlt: '[captura de DAR Ingeniería]',
         url: 'https://daringenieria.cl',
         featured: true,
+        recorded: true,
       },
     ] satisfies ClientProject[],
   },
@@ -159,6 +166,8 @@ export const projects = {
     title: 'Del estudio',
     note: 'Nacieron para resolver problemas reales y probar ideas. Muestran lo que puedo construir para tu negocio.',
     linkLabel: 'Ver sitio',
+    // Cervecerías: falta confirmar que se pueda mostrar. CutLog: faltan su frase y sus grabaciones.
+    // Quedan ocultos hasta tener grabaciones (recorded).
     items: [
       {
         id: 'brewery-protocols',
@@ -176,6 +185,7 @@ export const projects = {
         headline: 'Para saber cómo te tratan en una postulación, antes de postular.',
         url: 'https://greatplacetoapply.vercel.app',
         note: '↑ no prendió, pero está completa y funciona',
+        recorded: true,
       },
       {
         id: 'the-verb-project',
@@ -183,8 +193,17 @@ export const projects = {
         headline: 'Los verbos irregulares del inglés, como juego y no como lista.',
         url: 'https://theverbproject.vercel.app',
         featured: true,
+        recorded: true,
       },
     ] satisfies OwnProject[],
+  },
+  /** Cierre de todos los proyectos: que la página no termine sin salida. */
+  close: {
+    title: '¿Y el tuyo?',
+    text: `Cuéntame qué necesitas. ${hero.promise}`,
+    whatsapp: hero.whatsapp,
+    message: siteMessage('Vi tus proyectos.', '¿Conversamos?'),
+    prices: 'Ver precios',
   },
 };
 
