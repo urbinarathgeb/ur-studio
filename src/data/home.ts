@@ -257,6 +257,15 @@ export const processSection = {
   ] satisfies ProcessStep[],
 };
 
+/** Dónde trabajo y mi correo, en una línea al final de Contacto y de /proyectos. */
+export const reach = {
+  place: 'Trabajo desde Santiago, para todo Chile.',
+  /** Vacío hasta que el dominio y su reenvío funcionen; entonces, 'hola@urstudio.cl'. Sin correo,
+      la línea dice solo el lugar. */
+  email: '',
+  emailLead: 'Mi correo es',
+};
+
 export const closingSection = {
   title: '¿El siguiente eres tú?',
   /** La frase en español pegada a la firma; también es la etiqueta del campo. */

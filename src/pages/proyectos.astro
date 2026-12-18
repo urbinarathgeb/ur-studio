@@ -4,6 +4,7 @@
 // Versión básica de prototipo: se diseña a fondo cuando haya más material.
 import Base from '../layouts/Base.astro';
 import LogoUr from '../components/LogoUr.astro';
+import ReachLine from '../components/ReachLine.astro';
 import { projects, whatsappUrl } from '../data/home';
 
 // Solo los proyectos con grabaciones (recorded): la captura es el póster de la de escritorio.
@@ -118,6 +119,7 @@ const groups = [
           {close.prices}
         </a>
       </p>
+      <ReachLine class="text-ink-soft [&_a]:text-ink mt-10" />
     </section>
   </main>
 </Base>

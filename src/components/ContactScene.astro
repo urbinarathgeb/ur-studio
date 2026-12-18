@@ -2,6 +2,7 @@
 // Escena Contacto: escribes tu palabra y se arma el mensaje; el formulario como segundo estado.
 import { Image } from 'astro:assets';
 import LogoUr from './LogoUr.astro';
+import ReachLine from './ReachLine.astro';
 import photo from '../assets/javier.jpg';
 import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from '../data/home';
 ---
@@ -78,6 +79,7 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
         >
           {contactForm.title} <u>Usa el formulario</u>
         </button>
+        <ReachLine class="c-reach text-surface-strong [&_a]:text-paper" />
       </div>
     </div>
 
@@ -94,6 +96,7 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
         >
           ¿Mejor por WhatsApp? <u>Vuelve al mensaje</u>
         </button>
+        <ReachLine class="c-reach c-reach-form text-surface-strong mt-4 [&_a]:text-paper" />
       </div>
       <form
         action={contactForm.endpoint}
@@ -312,6 +315,11 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
     50% {
       opacity: 0;
     }
+  }
+
+  /* Sin JS se ven los dos estados, uno bajo el otro: la línea del lugar y el correo, una vez. */
+  html:not(.js) .c-reach-form {
+    display: none;
   }
 
   /* Con JS, el formulario es un segundo estado de la escena, con su propio scroll. */
