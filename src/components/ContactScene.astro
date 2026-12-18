@@ -10,7 +10,7 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
 <section
   id="contacto"
   tabindex="-1"
-  class="scene contact items-center! max-md:items-start! max-md:pt-[84px]!"
+  class="scene contact items-center! max-md:items-start! max-md:pt-[84px]! tiny:pt-[68px]!"
   data-contact
 >
   <div class="in max-w-[1200px]!">
@@ -44,8 +44,8 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
           {closingSection.help}
         </label>
       </div>
-      <div class="flex flex-col gap-3">
-        <div class="bg-surface text-ink rounded-[18px_18px_18px_4px] px-[18px] py-4">
+      <div class="c-side flex flex-col gap-3">
+        <div class="c-bubble bg-surface text-ink rounded-[18px_18px_18px_4px] px-[18px] py-4">
           <div class="text-ink-soft mb-2 flex items-center gap-2.5 text-[13px]">
             <Image
               src={photo}
@@ -72,7 +72,7 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
           <span class="sr-only"> (se abre en otra pestaña)</span>
         </a>
         <button
-          class="cursor-pointer border-0 bg-transparent py-1.5 text-left text-sm text-surface-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-select-strong [&_u]:text-paper [&_u]:underline-offset-[3px]"
+          class="cursor-pointer border-0 bg-transparent px-0 py-1.5 text-left text-sm text-surface-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-select-strong [&_u]:text-paper [&_u]:underline-offset-[3px]"
           type="button"
           data-open-form
           aria-controls="c-form"
@@ -90,7 +90,7 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
         </h3>
         <p class="text-surface-strong mt-1.5">{contactForm.intro}</p>
         <button
-          class="cursor-pointer border-0 bg-transparent py-1.5 text-left text-sm text-surface-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-select-strong [&_u]:text-paper [&_u]:underline-offset-[3px]"
+          class="cursor-pointer border-0 bg-transparent px-0 py-1.5 text-left text-sm text-surface-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-select-strong [&_u]:text-paper [&_u]:underline-offset-[3px]"
           type="button"
           data-close-form
         >
@@ -314,6 +314,33 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
   @keyframes c-blink {
     50% {
       opacity: 0;
+    }
+  }
+
+  /* Celular muy bajo (320×568): la escena entera, con la línea del lugar y el correo, cabe sobre
+     la rueda. */
+  @media (max-width: 760px) and (max-height: 600px) {
+    .c-wa {
+      row-gap: 12px;
+    }
+    .c-sig {
+      font-size: 44px;
+    }
+    #c-help {
+      margin-top: 8px;
+      font-size: 15px;
+    }
+    .c-side {
+      gap: 10px;
+    }
+    .c-bubble {
+      padding: 10px 14px;
+    }
+    .c-bubble [data-preview] {
+      font-size: 15px;
+    }
+    .c-side .pill {
+      height: 44px;
     }
   }
 

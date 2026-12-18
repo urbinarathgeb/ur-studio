@@ -12,6 +12,9 @@
 /* Celular bajo (360×640, 375×667): lo justo para que la escena quepa sobre la rueda (low: en las
    clases; Servicios y Proceso usan la misma medida en su CSS). */
 @custom-variant low (@media (max-width: 760px) and (max-height: 700px));
+/* Celular muy bajo (320×568): un ajuste más, con la misma idea (tiny: en las clases; Servicios y
+   Contacto usan la misma medida en su CSS). */
+@custom-variant tiny (@media (max-width: 760px) and (max-height: 600px));
 
 /* Paleta: verde noche y menta (Figma ur-studio_web, sistema 2080:2). No se inventan valores nuevos. */
 @theme {
