@@ -2,6 +2,7 @@
 // Escena Contacto: escribes tu palabra y se arma el mensaje; el formulario como segundo estado.
 import { Image } from 'astro:assets';
 import LogoUr from './LogoUr.astro';
+import ReachLine from './ReachLine.astro';
 import photo from '../assets/javier.jpg';
 import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from '../data/home';
 ---
@@ -9,11 +10,11 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
 <section
   id="contacto"
   tabindex="-1"
-  class="scene contact items-center! max-md:items-start! max-md:pt-[84px]!"
+  class="scene contact items-center! max-md:items-start! max-md:pt-[84px]! tiny:pt-[68px]!"
   data-contact
 >
   <div class="in max-w-[1200px]!">
-    <div class="c-wa grid grid-cols-[minmax(0,1fr)_minmax(0,400px)] items-end gap-x-16 gap-y-10 max-[1100px]:grid-cols-1 max-[1100px]:items-start max-md:gap-6">
+    <div class="c-wa grid grid-cols-[minmax(0,1fr)_minmax(0,400px)] items-end gap-x-16 gap-y-10 max-[1100px]:grid-cols-1 max-[1100px]:items-start max-md:gap-6 low:gap-4">
       <div>
         <h2 class="c-sig flex flex-wrap items-end gap-x-[0.22em] gap-y-[0.1em] text-[clamp(52px,8vw,128px)] leading-none font-semibold tracking-[-0.035em]">
           <span class="sr-only">UR </span>
@@ -43,8 +44,8 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
           {closingSection.help}
         </label>
       </div>
-      <div class="flex flex-col gap-3">
-        <div class="bg-surface text-ink rounded-[18px_18px_18px_4px] px-[18px] py-4">
+      <div class="c-side flex flex-col gap-3">
+        <div class="c-bubble bg-surface text-ink rounded-[18px_18px_18px_4px] px-[18px] py-4">
           <div class="text-ink-soft mb-2 flex items-center gap-2.5 text-[13px]">
             <Image
               src={photo}
@@ -57,12 +58,12 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
             <span>{closingSection.previewLabel}</span>
           </div>
           <p class="text-[17px] leading-[1.45] wrap-anywhere" aria-live="polite" data-preview>
-            {wordMessage('next')}
+            {wordMessage()}
           </p>
         </div>
         <a
           class="pill pill-solid h-12 justify-center"
-          href={whatsappUrl(wordMessage('next'))}
+          href={whatsappUrl(wordMessage())}
           target="_blank"
           rel="noopener"
           data-wa
@@ -71,13 +72,14 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
           <span class="sr-only"> (se abre en otra pestaña)</span>
         </a>
         <button
-          class="cursor-pointer border-0 bg-transparent py-1.5 text-left text-sm text-surface-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-select-strong [&_u]:text-paper [&_u]:underline-offset-[3px]"
+          class="cursor-pointer border-0 bg-transparent px-0 py-1.5 text-left text-sm text-surface-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-select-strong [&_u]:text-paper [&_u]:underline-offset-[3px]"
           type="button"
           data-open-form
           aria-controls="c-form"
         >
           {contactForm.title} <u>Usa el formulario</u>
         </button>
+        <ReachLine class="c-reach text-surface-strong [&_a]:text-paper" />
       </div>
     </div>
 
@@ -88,12 +90,13 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
         </h3>
         <p class="text-surface-strong mt-1.5">{contactForm.intro}</p>
         <button
-          class="cursor-pointer border-0 bg-transparent py-1.5 text-left text-sm text-surface-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-select-strong [&_u]:text-paper [&_u]:underline-offset-[3px]"
+          class="cursor-pointer border-0 bg-transparent px-0 py-1.5 text-left text-sm text-surface-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-select-strong [&_u]:text-paper [&_u]:underline-offset-[3px]"
           type="button"
           data-close-form
         >
           ¿Mejor por WhatsApp? <u>Vuelve al mensaje</u>
         </button>
+        <ReachLine class="c-reach c-reach-form text-surface-strong mt-4 [&_a]:text-paper" />
       </div>
       <form
         action={contactForm.endpoint}
@@ -162,33 +165,29 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
   const preview = box.querySelector<HTMLElement>('[data-preview]')!;
   const wa = box.querySelector<HTMLAnchorElement>('[data-wa]')!;
   const need = box.querySelector<HTMLSelectElement>('select[name="need"]');
-  let situation = '';
-  // La situación elegida en Servicios (si hay) entra al mensaje y preselecciona el formulario.
+  // La situación que se tocó en Servicios solo preselecciona el formulario, donde se ve y se cambia.
+  // No entra al mensaje: tocar una opción para ver el precio no es decir que esa es tu situación.
   const readSituation = () => {
+    if (!need) return;
     try {
       const chosen = JSON.parse(sessionStorage.getItem(situationKey) ?? 'null') as {
         id: string;
-        fill: string;
       } | null;
-      if (!chosen) return;
-      situation = chosen.fill;
-      const i = services.findIndex((s) => s.id === chosen.id);
-      if (need && i >= 0) need.selectedIndex = i;
+      const i = chosen ? services.findIndex((s) => s.id === chosen.id) : -1;
+      if (i >= 0) need.selectedIndex = i;
     } catch {
-      situation = '';
+      // Sin acceso a sessionStorage o con un dato roto, el formulario parte en su primera opción.
     }
   };
   const update = () => {
-    const msg = wordMessage(input.value.trim() || 'next', situation);
+    // La palabra es opcional: sin ella, el mensaje sale igual, solo sin "Mi palabra".
+    const msg = wordMessage(input.value.trim());
     preview.textContent = msg;
     wa.href = whatsappUrl(msg);
   };
   input.addEventListener('focus', () => input.select());
   input.addEventListener('input', update);
-  window.addEventListener('ur:situation', () => {
-    readSituation();
-    update();
-  });
+  window.addEventListener('ur:situation', readSituation);
   readSituation();
   update();
 
@@ -229,8 +228,11 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
       if (!r.ok || !j.success) throw new Error();
       form.reset();
       status.textContent = contactForm.success;
+      // Para la medición (Base.astro): cuántos formularios llegan y cuántos fallan.
+      window.dispatchEvent(new CustomEvent('ur:form', { detail: 'enviado' }));
     } catch {
       status.textContent = contactForm.error;
+      window.dispatchEvent(new CustomEvent('ur:form', { detail: 'error' }));
     } finally {
       submit.disabled = false;
     }
@@ -313,6 +315,38 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
     50% {
       opacity: 0;
     }
+  }
+
+  /* Celular muy bajo (320×568): la escena entera, con la línea del lugar y el correo, cabe sobre
+     la rueda. */
+  @media (max-width: 760px) and (max-height: 600px) {
+    .c-wa {
+      row-gap: 12px;
+    }
+    .c-sig {
+      font-size: 44px;
+    }
+    #c-help {
+      margin-top: 8px;
+      font-size: 15px;
+    }
+    .c-side {
+      gap: 10px;
+    }
+    .c-bubble {
+      padding: 10px 14px;
+    }
+    .c-bubble [data-preview] {
+      font-size: 15px;
+    }
+    .c-side .pill {
+      height: 44px;
+    }
+  }
+
+  /* Sin JS se ven los dos estados, uno bajo el otro: la línea del lugar y el correo, una vez. */
+  html:not(.js) .c-reach-form {
+    display: none;
   }
 
   /* Con JS, el formulario es un segundo estado de la escena, con su propio scroll. */

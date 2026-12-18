@@ -9,7 +9,7 @@ interface Props {
 
 const {
   title = 'UR studio, sitios web para pymes y emprendedores en Chile',
-  description = 'Landing, sitio nuevo, rediseño o tienda para tu negocio, desde $350.000. Hablas directo con quien lo diseña y lo hace, por WhatsApp o videollamada. Todo Chile.',
+  description = 'Landing, sitio, rediseño o tienda para tu negocio, desde $350.000. Hablas directo con quien lo diseña y lo hace, por WhatsApp o videollamada. Todo Chile.',
 } = Astro.props;
 
 const ogImage = new URL('/og.png', Astro.site);
@@ -40,15 +40,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="UR studio: you are online, tu negocio en internet." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link
-      rel="preload"
-      href="/fonts/shantell-sans-note.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
+    <meta
+      property="og:image:alt"
+      content="UR visible: que te vean y te entiendan. Sitios web para pymes y emprendedores de todo Chile."
     />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <slot />
@@ -58,15 +54,54 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       // Visitas con Vercel Analytics (solo cuenta en Vercel; en local no envía nada).
       inject();
 
-      // Los eventos propios son de pago en Vercel, así que cada clic a WhatsApp se cuenta
-      // como una visita a una ruta virtual: /clic/whatsapp/<escena>.
+      // Los eventos propios son de pago en Vercel, así que lo que importa medir se cuenta como
+      // visitas a rutas virtuales; en el panel se leen filtrando por ruta.
+      const count = (path: string, route: string) => pageview({ path, route });
+
+      // Clics a WhatsApp, por escena: /clic/whatsapp/<escena>.
       document.addEventListener('click', (event) => {
         const link = (event.target as Element | null)?.closest<HTMLAnchorElement>(
           'a[href*="wa.me"]',
         );
         if (!link) return;
         const scene = link.closest('section[id]')?.id ?? 'otro';
-        pageview({ path: `/clic/whatsapp/${scene}`, route: '/clic/whatsapp/[escena]' });
+        count(`/clic/whatsapp/${scene}`, '/clic/whatsapp/[escena]');
+      });
+
+      // Escenas vistas, una vez por visita: /escena/<escena>. Cuenta la que queda un segundo en
+      // pantalla, así no suman las que pasan de largo al saltar con la rueda.
+      const root = document.documentElement;
+      const seen = new Set<string>();
+      let wait = 0;
+      const watchScene = () => {
+        clearTimeout(wait);
+        const scene = root.dataset['scene'];
+        if (!scene || seen.has(scene)) return;
+        wait = window.setTimeout(() => {
+          if (root.dataset['scene'] !== scene) return;
+          seen.add(scene);
+          count(`/escena/${scene}`, '/escena/[escena]');
+        }, 1000);
+      };
+      watchScene();
+      new MutationObserver(watchScene).observe(root, {
+        attributes: true,
+        attributeFilter: ['data-scene'],
+      });
+
+      // La situación elegida en Servicios, una vez por opción en cada visita: /eleccion/<servicio>.
+      const picked = new Set<string>();
+      window.addEventListener('ur:situation', (event) => {
+        const id = (event as CustomEvent<string>).detail;
+        if (!id || picked.has(id)) return;
+        picked.add(id);
+        count(`/eleccion/${id}`, '/eleccion/[servicio]');
+      });
+
+      // El formulario de Contacto: /formulario/enviado o /formulario/error.
+      window.addEventListener('ur:form', (event) => {
+        const result = (event as CustomEvent<string>).detail;
+        count(`/formulario/${result}`, '/formulario/[resultado]');
       });
     </script>
   </body>

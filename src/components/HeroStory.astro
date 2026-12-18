@@ -1,43 +1,63 @@
 ---
-// Hero de v2: una presentación de marca guiada por el scroll y, al terminar, la firma.
-// "UR studio" → la u y la r del logo viajan a "urbina rathgeb" → a "you are" → vuelven
-// a la firma "UR ___", donde la palabra pasa con el scroll por los cuatro servicios y se queda en una.
-// La presentación se ve una vez por visita: al llegar a la firma (o con Saltar, o navegando) se cierra
-// y el hero pasa a ser una escena normal. Mientras corre, la navegación no se ve.
-// Sin JavaScript o con movimiento reducido se ve directo la firma, como una escena normal.
+// Hero: la firma "UR ___" con su palabra; debajo, qué hago y para quién, cómo trabajo y el botón
+// de WhatsApp. Todo se lee desde el primer cuadro.
+// El nombre se explica en su lugar: la primera vez en cada navegador, la "ur" de la firma se abre
+// en "urbina rathgeb", se cierra y se abre en "you are" junto a la palabra ("you are visible"), y
+// vuelve a cerrarse. Unos cuatro segundos, sin scroll y sin tapar nada. Tocar la "ur" lo repite;
+// `?intro` en la dirección lo vuelve a mostrar al cargar. Sin JavaScript o con movimiento reducido,
+// la firma queda quieta.
 import LogoUr from './LogoUr.astro';
-import { heroWords, hero } from '../data/home';
-
-interface Props {
-  /** Puntos de encaje extra que reserva v2 para el largo de la presentación. */
-  beats: number;
-}
-const { beats } = Astro.props;
+import { heroWords, hero, whatsappUrl } from '../data/home';
 
 const start = Math.max(
   0,
-  heroWords.findIndex((w) => w.word === 'in control'),
+  // «visible»: su frase le sirve a cualquiera y no promete un extra (el panel es «in control»).
+  heroWords.findIndex((w) => w.word === 'visible'),
 );
 const first = heroWords[start]!;
 ---
 
-<section
-  id="inicio"
-  tabindex="-1"
-  class="scene hero story"
-  data-hero-story
-  data-beats={beats}
-  data-start={start}
->
-  <div class="hcam" data-cam>
+<section id="inicio" tabindex="-1" class="scene hero" data-hero>
+  <div class="hero-in">
     <h1 class="sig" data-sig>
+      {/* Para lectores de pantalla y buscadores: qué hago, y después la firma con su palabra. */}
       <span class="sr-only">
-        UR <span data-word-text>{first.word}</span>
+        UR studio, sitios web para pymes y emprendedores en Chile. UR
+        <span data-word-text>{first.word}</span>.
       </span>
       <span class="mark-wrap" data-mark>
         <LogoUr class="sig-mark" studio={false} />
-        <span class="studio-word" aria-hidden="true" data-studio>
-          studio<i class="base" data-base></i>
+        {/* El nombre que se abre: la u y la r son las del logo y las letras crecen entre ellas. */}
+        <span class="open" aria-hidden="true" data-open>
+          <span class="line" data-line="name">
+            <span class="k">
+              <svg viewBox="0 0 255 192">
+                <use href="#ur-u"></use>
+              </svg>
+            </span>
+            <span class="x">rbina&nbsp;</span>
+            <span class="k">
+              <svg viewBox="253 0 151 192">
+                <use href="#ur-r"></use>
+              </svg>
+            </span>
+            <span class="x">athgeb</span>
+          </span>
+          <span class="line" data-line="you" lang="en">
+            <span class="x">yo</span>
+            <span class="k">
+              <svg viewBox="0 0 255 192">
+                <use href="#ur-u"></use>
+              </svg>
+            </span>
+            <span class="x">&nbsp;a</span>
+            <span class="k">
+              <svg viewBox="253 0 151 192">
+                <use href="#ur-r"></use>
+              </svg>
+            </span>
+            <span class="x">e</span>
+          </span>
         </span>
       </span>
       <span class="sel slot" data-slot aria-hidden="true">
@@ -46,15 +66,19 @@ const first = heroWords[start]!;
         </span>
       </span>
     </h1>
-    <div class="rest lede" data-rest>
+    <div class="rest lede">
       {/* La frase en español pegada a la firma: traduce la palabra y cambia con ella. */}
       <p class="phrase" aria-live="polite" data-phrase>
         {first.phrase}
       </p>
-      <p class="intro">{hero.intro}</p>
+      <p class="what">{hero.what}</p>
+      <p class="intro">
+        {hero.intro} {hero.promise}
+      </p>
       <div class="acts">
-        <a class="pill pill-solid" href="#contacto" data-jump="4">
+        <a class="pill pill-solid" href={whatsappUrl(hero.message)} target="_blank" rel="noopener">
           {hero.whatsapp} <span class="tri"></span>
+          <span class="sr-only"> (se abre en otra pestaña)</span>
         </a>
       </div>
       {/* Las palabras van aparte, en la esquina: son un guiño, no compiten con el texto. */}
@@ -73,58 +97,6 @@ const first = heroWords[start]!;
       </div>
     </div>
   </div>
-
-  {/* El nombre que se explica; la u y la r son las protagonistas que viajan entre los lugares. */}
-  <p class="morph" aria-hidden="true" data-morph>
-    <span class="line" data-line="name">
-      <span class="k">
-        <svg viewBox="0 0 255 192">
-          <use href="#ur-u"></use>
-        </svg>
-      </span>
-      <span class="x">rbina&nbsp;</span>
-      <span class="k">
-        <svg viewBox="253 0 151 192">
-          <use href="#ur-r"></use>
-        </svg>
-      </span>
-      <span class="x">athgeb</span>
-    </span>
-    <span class="line" data-line="you" lang="en">
-      <span class="x">yo</span>
-      <span class="k">
-        <svg viewBox="0 0 255 192">
-          <use href="#ur-u"></use>
-        </svg>
-      </span>
-      <span class="x">&nbsp;a</span>
-      <span class="k">
-        <svg viewBox="253 0 151 192">
-          <use href="#ur-r"></use>
-        </svg>
-      </span>
-      <span class="x">e</span>
-    </span>
-  </p>
-  <div class="actors" aria-hidden="true">
-    <div class="actor" data-actor>
-      <svg class="a-fill" viewBox="0 0 255 192">
-        <use href="#ur-u"></use>
-      </svg>
-    </div>
-    <div class="actor" data-actor>
-      <svg class="a-fill" viewBox="253 0 151 192">
-        <use href="#ur-r"></use>
-      </svg>
-    </div>
-  </div>
-
-  <a class="skip" href="#inicio" data-skip>
-    Saltar
-  </a>
-  <span class="hint" aria-hidden="true" data-hint>
-    Baja
-  </span>
 </section>
 
 {/* Las dos letras del logo, definidas una vez (mismas formas que LogoUr). */}
@@ -148,8 +120,7 @@ const first = heroWords[start]!;
     height: 0;
     overflow: hidden;
   }
-  /* Sin presentación (sin JS, movimiento reducido o ya vista): una escena normal con la firma. */
-  .hcam {
+  .hero-in {
     position: relative;
     z-index: 1;
     width: 100%;
@@ -171,24 +142,6 @@ const first = heroWords[start]!;
     position: relative;
     display: inline-flex;
   }
-  /* "studio" del logo: abre la presentación y se va. Fuera del flujo, para no mover la firma; su
-     línea base se alinea con el pie de la marca al medir (JS). */
-  .studio-word {
-    position: absolute;
-    left: 100%;
-    bottom: 0;
-    margin-left: 0.17em;
-    font-size: 1.376em;
-    font-weight: 400;
-    letter-spacing: -0.02em;
-    line-height: 1;
-    opacity: 0;
-  }
-  .base {
-    display: inline-block;
-    width: 0;
-    height: 0;
-  }
   .slot {
     display: inline-block;
     font-size: 0.6em;
@@ -204,12 +157,22 @@ const first = heroWords[start]!;
     font-weight: 600;
     letter-spacing: -0.02em;
   }
+  /* Qué hago y para quién: el segundo nivel, en tinta, justo después de la frase de la firma. */
+  .what {
+    max-width: 22em;
+    margin-top: 16px;
+    font-size: clamp(19px, 1.7vw, 24px);
+    font-weight: 500;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
   .intro {
-    max-width: 30em;
-    margin-top: 28px;
-    font-size: clamp(17px, 1.5vw, 20px);
-    line-height: 1.4;
+    max-width: 32em;
+    margin-top: 10px;
+    font-size: clamp(15px, 1.2vw, 17px);
+    line-height: 1.45;
     color: var(--ink-soft);
+    text-wrap: pretty;
   }
   .hero-words {
     display: flex;
@@ -251,34 +214,14 @@ const first = heroWords[start]!;
   .acts {
     margin-top: 20px;
   }
-  .morph,
-  .actors,
-  .skip,
-  .hint {
-    display: none;
-  }
 
-  /* Con presentación: la cámara mueve el escenario entero. */
-  /* Con el escenario fijo, la firma siempre en el mismo encuadre (con o sin presentación), así
-     al cerrarse la presentación no salta. */
-  :global(.staged) .hcam {
+  /* El nombre que se abre, encima de la marca (lo mueve el script; quieto, no se ve). El tamaño y
+     la altura de x los mide el script para que la u y la r calcen con las del logo. */
+  .open {
     position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 80px var(--pad) 110px calc(var(--pad) + var(--wheel-space, 0px));
-    transform-origin: 0 0;
-    will-change: transform;
-  }
-  :global(.staged[data-intro]) .morph {
-    position: absolute;
-    inset: 0;
-    z-index: 5;
+    left: 0;
+    bottom: 0;
     display: grid;
-    place-items: center;
-    margin: 0;
-    font-size: min(10.5vw, 150px);
     font-weight: 600;
     letter-spacing: -0.035em;
     line-height: 1;
@@ -288,176 +231,121 @@ const first = heroWords[start]!;
   }
   .line {
     grid-area: 1 / 1;
+    justify-self: start; /* cada una con su ancho, para medirla */
     display: flex;
     align-items: baseline;
   }
+  /* Cerradas no ocupan nada. Al abrirse, el script las separa letra por letra: cada letra abre su
+     espacio y recién con el espacio completo aparece entera, así ninguna se ve cortada ni encima
+     de la u o la r. */
   .x {
     display: inline-block;
     overflow: hidden;
     max-width: 0;
     white-space: pre;
-    /* Espacio para los descendentes (la g de rathgeb); el recorte es solo hacia el lado. */
-    padding-bottom: 0.25em;
-    margin-bottom: -0.25em;
   }
-  /* Lugares de las protagonistas: miden, no se ven. Alto = altura de x de Parkinsans. */
+  .x.split {
+    display: inline-flex;
+    align-items: baseline;
+    overflow: visible;
+    max-width: none;
+  }
+  .x :global(.c) {
+    flex: none;
+    width: 0;
+    min-width: 0;
+    opacity: 0;
+  }
   .k {
-    visibility: hidden;
     display: inline-flex;
   }
   .k svg {
-    height: var(--xh, 0.54em);
+    height: var(--xh, 0.53em);
     width: auto;
-  }
-  :global(.staged[data-intro]) .actors {
-    position: absolute;
-    inset: 0;
-    z-index: 6;
-    display: block;
-    pointer-events: none;
-  }
-  /* Las protagonistas: la u y la r del logo, siempre rellenas. */
-  .actor {
-    position: absolute;
-    left: 0;
-    top: 0;
-    visibility: hidden;
-  }
-  .actor svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    fill: var(--ink);
     overflow: visible;
   }
-  .a-fill {
-    fill: var(--ink);
-  }
-  :global(.staged[data-intro]) .skip {
+
+  /* Con el escenario fijo, la firma siempre en el mismo encuadre. */
+  :global(.staged) .hero-in {
     position: absolute;
-    z-index: 21;
-    right: var(--pad);
-    bottom: 40px;
-    display: block;
-    padding: 6px 2px;
-    font-size: 15px;
-    color: var(--ink-soft);
-    text-underline-offset: 5px;
-  }
-  .skip:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-  }
-  :global(.staged[data-intro]) .hint {
-    position: absolute;
-    z-index: 12;
-    left: 50%;
-    bottom: 46px;
-    display: block;
-    translate: -50% 0;
-    font-size: 14px;
-    color: var(--ink-soft);
-    pointer-events: none;
-  }
-  /* La navegación aparece recién con la firma. */
-  :global(html[data-intro]:not([data-intro-nav]) .wheel),
-  :global(html[data-intro]:not([data-intro-nav]) .logo-link),
-  :global(html[data-intro]:not([data-intro-nav]) .top-cta) {
-    opacity: 0;
-    visibility: hidden;
-  }
-  :global(.wheel),
-  :global(.logo-link),
-  :global(.top-cta) {
-    transition:
-      opacity 0.35s,
-      visibility 0.35s;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px var(--pad) 110px calc(var(--pad) + var(--wheel-space, 0px));
   }
   @media (max-width: 760px) {
     .hero-words button {
       font-size: 16px;
     }
   }
+  /* Celulares muy bajos (320 × 568): todo tiene que caber entre la cabecera y la rueda. */
+  @media (max-width: 760px) and (max-height: 600px) {
+    :global(.staged) .hero-in {
+      padding-top: 64px;
+      padding-bottom: 76px;
+    }
+    .sig {
+      font-size: 52px;
+    }
+    .rest {
+      margin-top: 14px;
+    }
+    .phrase {
+      font-size: 21px;
+    }
+    .what {
+      margin-top: 10px;
+      font-size: 17px;
+    }
+    .intro {
+      margin-top: 6px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .acts {
+      margin-top: 14px;
+    }
+    .hero-words {
+      margin-top: 16px;
+    }
+  }
 </style>
 
 <script>
-  const hero = document.querySelector<HTMLElement>('[data-hero-story]');
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
   if (hero) {
     const root = document.documentElement;
-    const DONE = 'ur:intro-seen';
-    const beats = Number(hero.dataset['beats']);
-    const start = Number(hero.dataset['start']);
-    const snaps = [...document.querySelectorAll<HTMLElement>('.snaps span')];
-    const track = document.querySelector<HTMLElement>('.track')!;
+    const SEEN = 'ur:intro-seen';
     const still = matchMedia('(prefers-reduced-motion: reduce)');
-    // ?intro la vuelve a mostrar (para revisarla).
-    if (new URLSearchParams(location.search).has('intro')) sessionStorage.removeItem(DONE);
-    const seen = () => sessionStorage.getItem(DONE) === '1';
-    const collapse = () => {
-      snaps.slice(1, beats + 1).forEach((s) => (s.hidden = true));
-      track.style.setProperty('--n', String(snaps.length - beats));
-    };
+    // Se recuerda en el navegador: quien vuelve otro día no lo ve de nuevo. Si el almacenamiento
+    // está bloqueado, se ve en cada carga.
+    const store = (() => {
+      try {
+        return localStorage;
+      } catch {
+        return null;
+      }
+    })();
+    // ?intro lo vuelve a mostrar (para revisarlo).
+    if (new URLSearchParams(location.search).has('intro')) store?.removeItem(SEEN);
 
-    // Cierra la presentación: sus puntos de encaje salen, el hero queda como una escena normal y la
-    // vista se mantiene donde estaba (en la firma o más abajo).
-    const close = (toTop: boolean) => {
-      if (!root.hasAttribute('data-intro')) return;
-      const lost = snaps[beats]?.offsetTop ?? 0;
-      sessionStorage.setItem(DONE, '1');
-      collapse();
-      root.removeAttribute('data-intro');
-      root.removeAttribute('data-intro-nav');
-      root.removeAttribute('data-free-scroll');
-      scrollTo({ top: toTop ? 0 : Math.max(0, scrollY - lost), behavior: 'instant' });
-    };
-    // Ya vista en esta visita (o sin movimiento): sin presentación desde el principio.
-    if (seen() || still.matches) collapse();
-    else root.setAttribute('data-intro', '');
-
-    const cam = hero.querySelector<HTMLElement>('[data-cam]')!;
+    const sig = hero.querySelector<HTMLElement>('[data-sig]')!;
     const mark = hero.querySelector<HTMLElement>('[data-mark]')!;
     const markSvg = mark.querySelector<SVGSVGElement>('svg')!;
-    const studio = hero.querySelector<HTMLElement>('[data-studio]')!;
-    const base = hero.querySelector<HTMLElement>('[data-base]')!;
+    const open = hero.querySelector<HTMLElement>('[data-open]')!;
+    const lineName = open.querySelector<HTMLElement>('[data-line="name"]')!;
+    const lineYou = open.querySelector<HTMLElement>('[data-line="you"]')!;
     const slot = hero.querySelector<HTMLElement>('[data-slot]')!;
+    const rest = hero.querySelector<HTMLElement>('.rest')!;
     const word = hero.querySelector<HTMLElement>('[data-word]')!;
     const wordText = hero.querySelector<HTMLElement>('[data-word-text]')!;
     const phrase = hero.querySelector<HTMLElement>('[data-phrase]')!;
-    const rest = hero.querySelector<HTMLElement>('[data-rest]')!;
     const buttons = [...hero.querySelectorAll<HTMLButtonElement>('.hero-words button')];
-    const morph = hero.querySelector<HTMLElement>('[data-morph]')!;
-    const lineName = morph.querySelector<HTMLElement>('[data-line="name"]')!;
-    const lineYou = morph.querySelector<HTMLElement>('[data-line="you"]')!;
-    const actors = [...hero.querySelectorAll<HTMLElement>('[data-actor]')];
-    const skip = hero.querySelector<HTMLAnchorElement>('[data-skip]')!;
-    const hint = hero.querySelector<HTMLElement>('[data-hint]')!;
 
-    const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-    const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-    const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-    const seg = (p: number, a: number, b: number) => ease(clamp((p - a) / (b - a)));
-    const active = () => root.classList.contains('staged') && root.hasAttribute('data-intro');
-    const endTop = () => snaps[beats]?.offsetTop ?? innerHeight * beats;
-
-    // Al llegar a la firma, con el mismo scroll, la palabra pasa una vez por los cuatro servicios y se
-    // queda en la elegida. Es parte del recorrido: se devuelve al subir y nunca corre sola.
-    let current = start;
-    const order = [...buttons.keys()].map((k) => (current + 1 + k) % buttons.length);
-    const wordAt = (p: number) => {
-      const k = clamp((p - 0.8) / (0.94 - 0.8));
-      return order[Math.min(order.length - 1, Math.floor(k * order.length))]!;
-    };
-    let shown = -1;
-    const showWord = (i: number) => {
-      if (i === shown) return;
-      shown = i;
-      word.textContent = buttons[i]!.dataset['word']!;
-    };
-
-    // La palabra elegida.
+    // La palabra elegida en la esquina.
     const pick = (i: number) => {
-      current = i;
-      shown = i;
       const b = buttons[i]!;
       buttons.forEach((o, j) => o.setAttribute('aria-pressed', String(j === i)));
       word.textContent = b.dataset['word']!;
@@ -476,226 +364,179 @@ const first = heroWords[start]!;
       });
     });
 
-    // Medidas sin cámara: el encaje de "studio", el centro del logo y la altura de x.
-    type Spot = { x: number; y: number };
-    let logoSpot: Spot | null = null;
-    let logoFit = 1;
-    const measure = () => {
-      cam.style.transform = 'none';
-      studio.style.bottom = '0px';
-      const m = markSvg.getBoundingClientRect();
-      // La línea base de "studio" al pie de la marca, como en el logo.
-      studio.style.bottom = `${base.getBoundingClientRect().top - m.bottom}px`;
-      const s = studio.getBoundingClientRect();
-      logoFit = Math.min(1.05, (innerWidth * 0.88) / (s.right - m.left));
-      logoSpot = { x: (m.left + s.right) / 2, y: (m.top + m.bottom) / 2 };
-      // La u y la r de las palabras con el alto de la x de Parkinsans.
-      const probe = document.createElement('span');
-      probe.textContent = 'x';
-      probe.className = 'x-probe';
-      probe.style.cssText = 'position:absolute;visibility:hidden;font:inherit;line-height:normal';
-      morph.append(probe);
-      const fs = parseFloat(getComputedStyle(morph).fontSize);
-      probe.remove();
-      morph.style.setProperty('--xh', `${(fs * 0.53).toFixed(1)}px`);
+    const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+    const seg = (t: number, [a, b]: readonly [number, number]) => ease(clamp((t - a) / (b - a)));
+    const smooth = (k: number) => k * k * (3 - 2 * k);
+
+    // El guion, en milisegundos. Cada palabra se queda quieta lo suficiente para leerla: el ritmo lo
+    // pone el tiempo, no el scroll de cada persona.
+    const SLOT_OUT = [0, 220] as const; // la palabra se aparta: "urbina rathgeb" es un nombre
+    const NAME_IN = [120, 620] as const;
+    const NAME_OUT = [1550, 1950] as const; // ~0,9 s de "urbina rathgeb" quieto
+    const YOU_IN = [2100, 2600] as const;
+    const SLOT_IN = [2300, 2600] as const; // vuelve junto a "you are": "you are visible"
+    const YOU_OUT = [3800, 4200] as const; // ~1,2 s de "you are visible" quieto
+    const TOTAL = 4200;
+    const SWITCH = (NAME_OUT[1] + YOU_IN[0]) / 2;
+
+    // Las letras entre la u y la r, una por una y en orden de lectura, como si se escribieran.
+    // Primero se abre el espacio de la letra (con su ancho real, kerning incluido) y aparece entera
+    // cuando ya cabe: nunca se ve cortada ni pisa la u o la r. FADE es cuánto tarda en aparecer,
+    // medido en letras que se abren mientras tanto.
+    type Letters = { els: HTMLElement[]; widths: number[]; drops: boolean[] };
+    const FADE = 1;
+    const split = (line: HTMLElement): Letters => {
+      const out: Letters = { els: [], widths: [], drops: [] };
+      line.querySelectorAll<HTMLElement>('.x').forEach((x) => {
+        const text = (x.dataset['text'] ??= x.textContent ?? '');
+        x.textContent = text;
+        x.classList.add('split');
+        const node = x.firstChild!;
+        const range = document.createRange();
+        range.setStart(node, 0);
+        let prev = 0;
+        const widths = [...text].map((_, i) => {
+          range.setEnd(node, i + 1);
+          const end = range.getBoundingClientRect().width;
+          const w = end - prev;
+          prev = end;
+          return w;
+        });
+        x.textContent = '';
+        [...text].forEach((ch, i) => {
+          const c = document.createElement('span');
+          c.className = 'c';
+          c.textContent = ch;
+          x.append(c);
+          out.els.push(c);
+          out.widths.push(widths[i]!);
+          out.drops.push(/[gjpqy]/.test(ch));
+        });
+      });
+      return out;
+    };
+    let name: Letters = { els: [], widths: [], drops: [] };
+    let you: Letters = { els: [], widths: [], drops: [] };
+    // Devuelve cuánto tiene que haber subido la firma: de a poco mientras se escribe, y entera
+    // justo cuando la letra que baja (la g, la y) ya tiene su espacio y está por aparecer.
+    const grow = ({ els, widths, drops }: Letters, k: number) => {
+      const l = k * (els.length + FADE);
+      let drop = 0;
+      els.forEach((c, j) => {
+        c.style.width = `${widths[j]! * clamp(l - j)}px`;
+        c.style.opacity = String(clamp((l - j - 1) / FADE));
+        if (drops[j]) drop = Math.max(drop, smooth(clamp(l / (j + 1))));
+      });
+      return drop;
     };
 
-    // Cámara: del logo centrado al encuadre normal de la firma.
-    const camera = (p: number) => {
-      const k = seg(p, 0.69, 0.85);
-      if (k >= 1 || !logoSpot) {
-        cam.style.transform = '';
-        return;
+    // Con la firma quieta: la u y la r de las palabras, del mismo alto y en el mismo lugar que las
+    // del logo (la altura de x de Parkinsans es 0,53 de su tamaño).
+    let desc = 0;
+    let below = 0;
+    const fit = () => {
+      sig.style.transform = '';
+      const h = markSvg.getBoundingClientRect().height;
+      open.style.fontSize = `${h / 0.53}px`;
+      open.style.setProperty('--xh', `${h}px`);
+      name = split(lineName);
+      you = split(lineYou);
+      open.style.bottom = '0px';
+      const u = lineName.querySelector('svg')!.getBoundingClientRect();
+      open.style.bottom = `${u.bottom - markSvg.getBoundingClientRect().bottom}px`;
+      // Lo que bajan la g de rathgeb y la y de you, y el aire que hay hasta la frase.
+      const ctx = document.createElement('canvas').getContext('2d');
+      if (ctx) {
+        const cs = getComputedStyle(open);
+        ctx.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+        desc = (ctx.measureText('gy').actualBoundingBoxDescent / 100) * (h / 0.53);
       }
-      const vx = innerWidth / 2;
-      const vy = innerHeight / 2;
-      // En el encuadre normal, la marca queda donde la deja el layout.
-      const x = lerp(logoSpot.x, vx, k);
-      const y = lerp(logoSpot.y, vy, k);
-      cam.style.transform = `translate(${vx}px, ${vy}px) scale(${lerp(logoFit, 1, k)}) translate(${-x}px, ${-y}px)`;
+      below = rest.getBoundingClientRect().top - sig.getBoundingClientRect().bottom;
     };
 
-    type Box = { x: number; y: number; w: number; h: number };
-    const boxOf = (el: Element): Box => {
-      const r = el.getBoundingClientRect();
-      return { x: r.left, y: r.top, w: r.width, h: r.height };
-    };
-    const places = {
-      logo: [...markSvg.querySelectorAll('path')] as Element[],
-      name: [...lineName.querySelectorAll('.k svg')],
-      you: [...lineYou.querySelectorAll('.k svg')],
-    };
-    type Place = keyof typeof places;
-    // Viajes de la u y la r; las letras de cada palabra empiezan a crecer antes de que aterricen.
-    const legs: [number, number, Place, Place][] = [
-      [0.06, 0.18, 'logo', 'name'],
-      [0.32, 0.44, 'name', 'you'],
-      [0.56, 0.69, 'you', 'logo'],
-    ];
-    const grow = (line: HTMLElement, k: number) =>
-      line.querySelectorAll<HTMLElement>('.x').forEach((x) => (x.style.maxWidth = `${k * 6}em`));
-
-    // Alto al llegar: el impulso del mismo gesto (rueda, trackpad, dedo) no sigue de largo a la
-    // escena siguiente. La firma se queda hasta que el gesto termina; el próximo scroll sí avanza.
-    const QUIET = 350;
-    let holdT = 0;
-    let holding = false;
-    const release = () => {
-      holding = false;
-      removeEventListener('wheel', absorb);
-      removeEventListener('touchmove', absorb);
-      removeEventListener('scroll', pin);
-    };
-    const extend = () => {
-      clearTimeout(holdT);
-      holdT = window.setTimeout(release, QUIET);
-    };
-    const absorb = (e: Event) => {
-      if (!holding) return;
-      e.preventDefault();
-      extend();
-    };
-    const pin = () => {
-      if (holding && scrollY !== 0) scrollTo({ top: 0, behavior: 'instant' });
-    };
-    const hold = () => {
-      if (scrollY > 2) return; // ya siguió con intención (por ejemplo, con el teclado)
-      holding = true;
-      addEventListener('wheel', absorb, { passive: false });
-      addEventListener('touchmove', absorb, { passive: false });
-      addEventListener('scroll', pin);
-      extend();
+    const paint = (t: number) => {
+      const isName = t < SWITCH;
+      const kName = seg(t, NAME_IN) * (1 - seg(t, NAME_OUT));
+      const kYou = seg(t, YOU_IN) * (1 - seg(t, YOU_OUT));
+      const dropName = grow(name, kName);
+      const dropYou = grow(you, kYou);
+      lineName.style.visibility = isName ? 'visible' : 'hidden';
+      lineYou.style.visibility = isName ? 'hidden' : 'visible';
+      slot.style.opacity = String(isName ? 1 - seg(t, SLOT_OUT) : seg(t, SLOT_IN));
+      // La palabra acompaña a "you are" (corrida a su derecha), salvo que ya vaya en otra línea.
+      const line = isName ? lineName : lineYou;
+      const w = line.offsetWidth;
+      const wrapped = slot.offsetTop > mark.offsetTop + mark.offsetHeight / 2;
+      const side = !isName && !wrapped;
+      slot.style.transform = side ? `translateX(${Math.max(0, w - mark.offsetWidth)}px)` : '';
+      // Si la línea no cabe, la firma entera se achica (desde abajo a la izquierda): el resto del
+      // hero no se mueve.
+      const gap = parseFloat(getComputedStyle(sig).columnGap) || 0;
+      const need = side ? w + gap + slot.offsetWidth : w;
+      const s = Math.min(1, sig.clientWidth / need);
+      // La g y la y bajan más que la marca: la firma sube lo justo para no pisar la frase, y
+      // termina de subir antes de que la letra aparezca.
+      const lift = Math.max(0, desc * s - below * 0.6) * (isName ? dropName : dropYou);
+      sig.style.transform = `translateY(${-lift}px) scale(${s})`;
     };
 
-    skip.addEventListener('click', (e) => {
-      e.preventDefault();
-      close(true);
-    });
-    // Navegar (logo, rueda, Escríbeme) también da la presentación por vista.
-    document
-      .querySelectorAll('[data-jump], .logo-link')
-      .forEach((a) => a.addEventListener('click', () => close(true), { capture: true }));
-
-    let last = -1;
-    let smooth = 0;
-    let measured = false;
-    const reset = () => {
-      cam.style.transform = '';
-      cam.style.opacity = '';
-      markSvg.style.opacity = '';
+    let running = false;
+    let raf = 0;
+    let t0 = 0;
+    // Fuera del inicio (otra escena, o más abajo sin escenario) no corre, y si te vas, termina.
+    const away = () =>
+      root.classList.contains('staged')
+        ? root.dataset['scene'] !== 'inicio'
+        : scrollY > innerHeight / 2;
+    const finish = () => {
+      cancelAnimationFrame(raf);
+      running = false;
+      grow(name, 0);
+      grow(you, 0);
+      // Las líneas vuelven a heredar la visibilidad: si una se queda con "visible" propio, se ve
+      // aunque el hero esté oculto, encima de la escena que sigue.
+      lineName.style.visibility = '';
+      lineYou.style.visibility = '';
+      open.style.visibility = '';
+      markSvg.style.visibility = '';
       slot.style.opacity = '';
       slot.style.transform = '';
-      rest.style.opacity = '';
-      studio.style.opacity = '';
-      studio.style.transform = '';
-      hint.style.opacity = '';
-      skip.style.visibility = '';
-      morph.style.visibility = '';
-      showWord(current);
-      actors.forEach((a) => (a.style.visibility = 'hidden'));
+      sig.style.transform = '';
     };
-    const render = () => {
-      if (!active()) {
-        if (measured) {
-          reset();
-          measured = false;
-        }
-        return;
-      }
-      if (!measured) {
-        measure();
-        measured = true;
-        last = -1;
-      }
-      const end = endTop();
-      root.toggleAttribute('data-free-scroll', scrollY < end - 2);
-      const target = clamp(scrollY / end);
-      smooth += (target - smooth) * 0.2;
-      if (Math.abs(target - smooth) < 0.0004) smooth = target;
-      const p = smooth;
-      if (p === last) return;
-      last = p;
+    const frame = (now: number) => {
+      const t = now - t0;
+      if (t >= TOTAL || away()) return finish();
+      paint(t);
+      raf = requestAnimationFrame(frame);
+    };
+    const play = () => {
+      if (running || still.matches || away()) return;
+      running = true;
+      fit();
+      sig.style.transformOrigin = '0 100%';
+      open.style.visibility = 'visible';
+      markSvg.style.visibility = 'hidden';
+      t0 = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
 
-      camera(p);
-      hint.style.opacity = String(1 - seg(p, 0.01, 0.05));
-      root.toggleAttribute('data-intro-nav', p > 0.78);
+    // Tocar la "ur" lo repite.
+    mark.addEventListener('click', play);
 
-      // "studio" se va.
-      const away = seg(p, 0.01, 0.06);
-      studio.style.opacity = String(1 - away);
-      studio.style.transform = `translateX(${away * 0.4}em)`;
-      // El nombre que se explica.
-      cam.style.opacity = p > 0.065 && p < 0.685 ? '0' : '';
-      morph.style.visibility = p > 0.05 && p < 0.7 ? 'visible' : 'hidden';
-      const isName = p < 0.38;
-      lineName.style.opacity = isName ? '1' : '0';
-      lineYou.style.opacity = isName ? '0' : '1';
-      grow(lineName, seg(p, 0.14, 0.24) * (1 - seg(p, 0.27, 0.34)));
-      grow(lineYou, seg(p, 0.4, 0.49) * (1 - seg(p, 0.51, 0.58)));
-
-      // Las protagonistas.
-      const acting = p > 0.005 && p < 0.695;
-      markSvg.style.opacity = acting ? '0' : '';
-      actors.forEach((a, i) => {
-        a.style.visibility = acting ? 'visible' : 'hidden';
-        if (!acting) return;
-        let f: Place = 'logo';
-        let t: Place = 'logo';
-        let k = 0;
-        let leg = 0;
-        for (const [j, [a0, a1, pf, pt]] of legs.entries()) {
-          if (p >= a0) {
-            f = pf;
-            t = pt;
-            k = ease(clamp((p - a0) / (a1 - a0)));
-            leg = j;
+    // La primera vez, con las letras ya cargadas y un momento para ver la firma quieta.
+    if (store?.getItem(SEEN) !== '1' && !still.matches) {
+      void document.fonts.ready.then(() =>
+        setTimeout(() => {
+          if (away()) return;
+          try {
+            store?.setItem(SEEN, '1');
+          } catch {
+            // Sin espacio o en modo privado: se verá de nuevo, no pasa nada.
           }
-        }
-        const A = boxOf(places[f][i]!);
-        const B = boxOf(places[t][i]!);
-        const arc = Math.sin(k * Math.PI);
-        const dir = (i === 0 ? -1 : 1) * (leg % 2 ? -1 : 1);
-        const w = lerp(A.w, B.w, k);
-        const h = lerp(A.h, B.h, k);
-        const g = 1 + 0.35 * arc;
-        a.style.width = `${w * g}px`;
-        a.style.height = `${h * g}px`;
-        const x = lerp(A.x, B.x, k) - (w * (g - 1)) / 2;
-        const y = lerp(A.y, B.y, k) - (h * (g - 1)) / 2 + dir * arc * h * 0.9;
-        a.style.transformOrigin = `${(w * g) / 2}px ${(h * g) / 2}px`;
-        a.style.transform = `translate(${x}px, ${y}px) rotate(${dir * arc * 28}deg)`;
-      });
-
-      // La firma: aparece el hueco y entra el resto, línea por línea.
-      const show = seg(p, 0.72, 0.8);
-      slot.style.opacity = String(show);
-      slot.style.transform = `scaleX(${lerp(0.2, 1, show)})`;
-      slot.style.transformOrigin = 'left';
-      // La palabra pasa por los servicios con el scroll; el resto entra cuando se queda.
-      showWord(wordAt(p));
-      rest.style.opacity = String(seg(p, 0.93, 1));
-      // "Saltar" ya no sirve cuando la firma está armada: se va antes de que entren las palabras.
-      skip.style.visibility = p > 0.9 ? 'hidden' : '';
-
-      // Llegó a la firma: la presentación queda vista.
-      if (target >= 1 && p > 0.995) {
-        close(false);
-        hold();
-      }
-    };
-    const loop = () => {
-      render();
-      requestAnimationFrame(loop);
-    };
-    void document.fonts.ready.then(() => {
-      measured = false;
-    });
-    let lastW = innerWidth;
-    addEventListener('resize', () => {
-      if (innerWidth === lastW) return;
-      lastW = innerWidth;
-      measured = false;
-    });
-    requestAnimationFrame(loop);
+          play();
+        }, 700),
+      );
+    }
   }
 </script>

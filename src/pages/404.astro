@@ -1,0 +1,31 @@
+---
+// Página no encontrada: dice qué pasó y ofrece las dos salidas útiles.
+import Base from '../layouts/Base.astro';
+import LogoUr from '../components/LogoUr.astro';
+---
+
+<Base title="Esta página no existe, UR studio">
+  <header class="px-pad py-[22px]">
+    <a class="text-ink [&_.logo-ur]:text-[22px]" href="/" aria-label="UR studio, inicio">
+      <LogoUr />
+    </a>
+  </header>
+
+  <main class="px-pad pt-[clamp(48px,14vh,160px)] pb-24">
+    <h1 class="max-w-[14ch] text-[clamp(40px,7vw,96px)] leading-[0.98] font-semibold tracking-[-0.04em]">
+      Esta página no existe.
+    </h1>
+    <p class="text-ink-soft mt-5 max-w-[40ch] text-[clamp(17px,1.6vw,21px)] leading-[1.45]">
+      Puede que el enlace esté mal escrito o que la página se haya movido. Desde el inicio llegas a
+      todo.
+    </p>
+    <p class="mt-8 flex flex-wrap gap-3">
+      <a class="pill pill-solid" href="/">
+        Ir al inicio <span class="tri" aria-hidden="true"></span>
+      </a>
+      <a class="pill" href="/proyectos/">
+        Ver los proyectos
+      </a>
+    </p>
+  </main>
+</Base>

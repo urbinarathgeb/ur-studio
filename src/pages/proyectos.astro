@@ -4,35 +4,39 @@
 // Versión básica de prototipo: se diseña a fondo cuando haya más material.
 import Base from '../layouts/Base.astro';
 import LogoUr from '../components/LogoUr.astro';
-import { projects } from '../data/home';
+import ReachLine from '../components/ReachLine.astro';
+import { projects, whatsappUrl } from '../data/home';
 
-const posterFor = (id: string) =>
-  ['dar', 'the-verb-project', 'great-place-to-apply'].includes(id)
-    ? `/proyectos/${id}-escritorio.jpg`
-    : undefined;
+// Solo los proyectos con grabaciones (recorded): la captura es el póster de la de escritorio.
+const posterFor = (id: string) => `/proyectos/${id}-escritorio.jpg`;
+const { close } = projects;
 
 const groups = [
   {
     title: projects.clients.title,
     note: undefined as string | undefined,
-    items: projects.clients.items.map((p) => ({
-      id: p.id,
-      name: p.name,
-      headline: p.headline,
-      url: p.url,
-      note: undefined as string | undefined,
-    })),
+    items: projects.clients.items
+      .filter((p) => p.recorded)
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        headline: p.headline,
+        url: p.url,
+        note: undefined as string | undefined,
+      })),
   },
   {
     title: projects.own.title,
     note: projects.own.note,
-    items: projects.own.items.map((p) => ({
-      id: p.id,
-      name: p.name,
-      headline: p.headline,
-      url: p.url,
-      note: p.note,
-    })),
+    items: projects.own.items
+      .filter((p) => p.recorded)
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        headline: p.headline,
+        url: p.url,
+        note: p.note,
+      })),
   },
 ];
 ---
@@ -63,13 +67,7 @@ const groups = [
             return (
               <li class="border-surface-strong grid grid-cols-1 gap-[18px] border-t py-7 first:mt-4 min-[900px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] min-[900px]:items-center min-[900px]:gap-[clamp(32px,5vw,72px)]">
                 <div class="shot">
-                  {poster ? (
-                    <img src={poster} alt={`${item.name}, captura`} loading="lazy" />
-                  ) : (
-                    <span class="bg-surface text-ink-soft flex items-center justify-center py-4 pr-4 pl-[12%] text-center text-sm">
-                      [captura de {item.name}]
-                    </span>
-                  )}
+                  <img src={poster} alt={`${item.name}, captura`} loading="lazy" />
                 </div>
                 <div>
                   <p class="text-[15px] text-ink-soft">{item.name}</p>
@@ -97,6 +95,32 @@ const groups = [
         </ul>
       </section>
     ))}
+
+    {/* El cierre: que la página no termine sin salida. El id nombra el clic en Analytics. */}
+    <section
+      id="todos-los-proyectos"
+      class="border-ink mt-[clamp(48px,8vw,96px)] border-t-[1.5px] pt-[clamp(32px,5vw,56px)]"
+      aria-labelledby="close-title"
+    >
+      <h2
+        id="close-title"
+        class="text-[clamp(32px,5vw,56px)] leading-none font-semibold tracking-[-0.04em]"
+      >
+        {close.title}
+      </h2>
+      <p class="text-ink-soft mt-4 max-w-[40ch] text-[17px] leading-[1.4]">{close.text}</p>
+      <p class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <a class="pill pill-solid" href={whatsappUrl(close.message)} target="_blank" rel="noopener">
+          {close.whatsapp}
+          <span class="tri" aria-hidden="true"></span>
+          <span class="sr-only"> (se abre en otra pestaña)</span>
+        </a>
+        <a class="text-ink text-[15px] underline-offset-[3px]" href="/#servicios">
+          {close.prices}
+        </a>
+      </p>
+      <ReachLine class="text-ink-soft [&_a]:text-ink mt-10" />
+    </section>
   </main>
 </Base>
 

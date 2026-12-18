@@ -11,11 +11,11 @@ const total = processSection.steps.length;
     <h2 class="proc-h m-0 max-w-[22ch] leading-[1.05] font-semibold tracking-[-0.03em]">
       {processSection.title}
     </h2>
-    <p class="text-muted mt-3 max-w-[40ch] text-[clamp(16px,1.4vw,19px)] max-md:hidden">
+    <p class="text-muted mt-3 max-w-[40ch] text-[clamp(16px,1.4vw,19px)] max-md:mt-1.5 max-md:text-[14px] max-md:leading-[1.4] short:mt-2">
       {processSection.lead}
     </p>
 
-    <ol class="proc mt-10 list-none p-0 max-md:mt-4" data-proc>
+    <ol class="proc mt-10 list-none p-0 max-md:mt-4 short:mt-6" data-proc>
       {processSection.steps.map((st, i) => (
         <li class="proc-item">
           <button
@@ -40,14 +40,14 @@ const total = processSection.steps.length;
             )}
           </button>
           <div class="proc-panel" id={`proc-panel-${i}`}>
-            <p class="m-0 max-w-[22ch] text-[clamp(24px,3vw,44px)] leading-[1.1] font-semibold tracking-[-0.025em] max-md:text-[20px]">
+            <p class="m-0 max-w-[22ch] text-[clamp(24px,3vw,44px)] leading-[1.1] font-semibold tracking-[-0.025em] max-md:text-[20px] short:text-[clamp(24px,min(3vw,5svh),44px)]">
               {st.title}
             </p>
-            <p class="mt-3 mb-0 max-w-[46ch] text-[clamp(17px,1.6vw,23px)] leading-[1.45] max-md:text-base">
+            <p class="mt-3 mb-0 max-w-[46ch] text-[clamp(17px,1.6vw,23px)] leading-[1.45] max-md:text-base short:mt-2 short:text-[clamp(17px,min(1.6vw,2.9svh),23px)]">
               {st.description}
             </p>
             {i < total - 1 && (
-              <div class="proc-next mt-6 max-md:mt-4">
+              <div class="proc-next mt-6 max-md:mt-4 short:mt-3.5">
                 <button type="button" class="pill" data-proc-next={i + 1}>
                   {processSection.next} <span class="tri" aria-hidden="true" />
                 </button>
@@ -73,6 +73,11 @@ const total = processSection.steps.length;
   /* El título cede protagonismo al recorrido; en celulares bajos se achica más. */
   .proc-h {
     font-size: clamp(28px, 3.4vw, 48px);
+  }
+  @media (min-width: 761px) and (max-height: 900px) {
+    .proc-h {
+      font-size: clamp(28px, min(3.4vw, 5.8svh), 48px);
+    }
   }
 
   /* Sin JS: lista normal, cada paso con su bajada. */

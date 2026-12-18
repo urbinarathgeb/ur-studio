@@ -18,14 +18,8 @@ let shown = 0; // escena en pantalla
 let anim = 0; // id de la transición en curso (0 = ninguna)
 
 // Las posiciones salen de los puntos de encaje reales (no de innerHeight, que en el
-// celular cambia cuando aparece o se esconde la barra del navegador).
-// El hero ocupa los primeros puntos de encaje (uno por tramo de su guion).
-const beats = Number(
-  document.querySelector<HTMLElement>('[data-hero-story]')?.dataset['beats'] ?? 0,
-);
-const snapOf = (i: number) => (i === 0 ? 0 : i + beats);
-const sceneOf = (j: number) => (j <= beats ? 0 : j - beats);
-const sceneTop = (i: number) => (staged ? snaps[snapOf(i)] : scenes[i])?.offsetTop ?? 0;
+// celular cambia cuando aparece o se esconde la barra del navegador). Uno por escena.
+const sceneTop = (i: number) => (staged ? snaps[i] : scenes[i])?.offsetTop ?? 0;
 const nearest = () => {
   if (!staged)
     return scenes.reduce((acc, s, j) => (s.offsetTop <= scrollY + innerHeight / 2 ? j : acc), 0);
@@ -34,7 +28,7 @@ const nearest = () => {
     if (Math.abs(s.offsetTop - scrollY) < Math.abs((snaps[best]?.offsetTop ?? 0) - scrollY))
       best = j;
   });
-  return sceneOf(best);
+  return best;
 };
 
 const setWheel = (p: number) => {
@@ -165,7 +159,15 @@ const up = () => {
 for (const el of [hit, ...links]) el.addEventListener('pointerdown', down);
 addEventListener('pointermove', move);
 addEventListener('pointerup', up);
-addEventListener('pointercancel', up);
+// Si el navegador se queda con el gesto (deslizar hacia arriba o abajo sobre la rueda en el
+// celular), la rueda vuelve a la escena actual sin saltar.
+addEventListener('pointercancel', () => {
+  if (!dragging) return;
+  dragging = false;
+  wheel.classList.remove('dragging');
+  if (moved) setWheel(shown);
+  setTimeout(() => (moved = false), 0);
+});
 // Rueda del mouse o trackpad sobre la rueda de navegación: avanza o retrocede una escena.
 hit.addEventListener(
   'wheel',

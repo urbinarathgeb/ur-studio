@@ -2,11 +2,14 @@
 // Escena Servicios: parte con una pregunta; al elegir, el título pasa a ser tu respuesta, las
 // opciones se achican a una columna, la respuesta crece y un esquema de lo que recibes se
 // reacomoda según el servicio.
-import { services, serviceExtras, whatsappUrl } from '../data/home';
+import { services, serviceExtras, siteMessage, whatsappUrl } from '../data/home';
 
 const lower = (t: string) => t[0]!.toLowerCase() + t.slice(1);
-const message = (situation: string) =>
-  `Hola Javier, te escribo desde tu web. ${situation}. ¿Conversamos?`;
+// La última palabra va aparte, para que el ">" de la opción abierta baje con ella si no cabe.
+const head = (t: string) => t.slice(0, t.lastIndexOf(' ') + 1);
+const tail = (t: string) => t.slice(t.lastIndexOf(' ') + 1);
+const message = (situation: string) => siteMessage(`${situation}.`, '¿Conversamos?');
+const timeText = (s: (typeof services)[number]) => `En ${s.time}, ${s.note}.`;
 
 // Esquemas: los mismos 9 bloques, ubicados distinto en cada servicio (left, top, width, height en %).
 type Box = [number, number, number, number];
@@ -35,8 +38,8 @@ const schemas: Record<string, Box[]> = {
     [50, 85, 0, 0],
     [37, 81.5, 26, 9],
   ],
-  // Sitio nuevo: varias páginas conectadas.
-  'new-site': [
+  // Sitio: varias páginas conectadas.
+  site: [
     [0, 18, 29, 62],
     [35.5, 18, 29, 62],
     [71, 18, 29, 62],
@@ -86,57 +89,73 @@ const schemaCss =
 
 <section id="servicios" tabindex="-1" class="scene">
   <div class="in svc" data-svc data-state="choose">
-    <p class="title svc-q w-fit" aria-live="polite">
-      <span class="svc-ask">¿Qué necesitas hoy?</span>
-      <span class="svc-said">
-        Hoy,{' '}
-        <span
-          class="svc-fill bg-select-strong text-ink box-decoration-clone px-[0.08em]"
-          data-svc-fill
-        ></span>
-      </span>
-    </p>
+    <div class="title svc-q w-fit">
+      <h2 class="svc-h" aria-live="polite">
+        <span class="svc-ask">¿Qué necesitas hoy?</span>
+        <span class="svc-said">
+          Hoy,{' '}
+          <span
+            class="svc-fill bg-select-strong text-ink box-decoration-clone px-[0.08em]"
+            data-svc-fill
+          ></span>
+        </span>
+      </h2>
+      {services.map((s) => (
+        <span class="svc-ghost" aria-hidden="true">
+          Hoy, <span class="px-[0.08em]">{lower(s.situation)}</span>
+        </span>
+      ))}
+    </div>
     <div class="svc-body">
       <ul class="svc-list m-0 list-none p-0">
         {services.map((s, i) => (
           <li class="svc-item">
             <button
               type="button"
-              class="svc-opt text-fg cursor-pointer items-start text-left font-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sig"
+              class="svc-opt text-fg cursor-pointer text-left font-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sig"
               aria-expanded="false"
               aria-controls={`svc-panel-${s.id}`}
               data-svc-opt={s.id}
               data-fill={lower(s.situation)}
               style={`view-transition-name: svc-opt-${i}`}
             >
-              <span class="svc-sit tracking-[-0.02em]">{s.situation}</span>
+              <span class="svc-sit tracking-[-0.02em]">
+                {head(s.situation)}
+                <span class="svc-end">{tail(s.situation)}</span>
+              </span>
               <span class="svc-meta text-muted">
                 {s.name}, desde {s.fromPrice}
               </span>
+              <span class="svc-cost">{s.fromPrice}</span>
             </button>
             <div class="svc-panel border-line @container border" id={`svc-panel-${s.id}`}>
               <div class="svc-top">
-                <p class="svc-name text-muted text-[15px] max-md:hidden">{s.name}</p>
-                <p class="svc-phrase mt-1 text-[clamp(22px,2.2vw,32px)] leading-[1.15] font-semibold tracking-[-0.02em] max-md:text-[20px]">
+                <p class="svc-name text-muted text-[15px]">{s.name}</p>
+                <p class="svc-phrase mt-1 text-[clamp(22px,2.2vw,32px)] leading-[1.15] font-semibold tracking-[-0.02em] max-md:text-[20px] short:text-[clamp(22px,min(2.2vw,4svh),32px)]">
                   {s.phrase}
                 </p>
-                <p class="svc-summary mt-3 max-w-[44ch] text-[clamp(16px,1.25vw,18px)] leading-[1.45] max-md:mt-1.5 max-md:text-[15px]">
+                <p class="svc-summary mt-3 max-w-[44ch] text-[clamp(16px,1.25vw,18px)] leading-[1.45] max-md:mt-1.5 max-md:text-[15px] short:mt-2">
                   {s.summary}
                 </p>
               </div>
-              <div class="svc-anchor mt-auto pt-6 max-md:pt-3">
-                <p class="svc-price text-[min(64px,10cqi)] leading-none font-semibold tracking-[-0.03em] whitespace-nowrap max-md:text-[min(30px,9.4cqi)]">
+              <div class="svc-anchor mt-auto pt-6 max-md:pt-3 short:pt-3">
+                <p class="svc-price text-[min(64px,10cqi)] leading-none font-semibold tracking-[-0.03em] whitespace-nowrap max-md:text-[min(30px,9.4cqi)] short:text-[min(64px,10cqi,7.5svh)]">
                   desde {s.fromPrice}
                 </p>
-                <p class="svc-time text-muted mt-2 max-md:mt-1 max-md:text-[14px]">
-                  En {s.time}, {s.note}.
+                <p class="svc-time svc-stack text-muted mt-2 max-md:mt-1 max-md:text-[14px]">
+                  <span>{timeText(s)}</span>
+                  {services.map((t) => (
+                    <span class="svc-ghost" aria-hidden="true">
+                      {timeText(t)}
+                    </span>
+                  ))}
                 </p>
-                <p class="svc-extra text-muted mt-3.5 max-w-[48ch] text-sm leading-normal max-md:mt-2 max-md:text-[13px]">
-                  <span class="svc-addons max-md:hidden">{serviceExtras.addOns} </span>
+                <p class="svc-extra text-muted mt-3.5 max-w-[48ch] text-sm leading-normal max-md:mt-2 max-md:text-[13px] short:mt-2">
+                  <span class="svc-addons">{serviceExtras.addOns} </span>
                   {serviceExtras.terms}
                 </p>
                 <a
-                  class="pill pill-solid mt-[18px] max-md:mt-3"
+                  class="pill pill-solid mt-[18px] max-md:mt-3 short:mt-3"
                   href={whatsappUrl(message(s.situation))}
                   target="_blank"
                   rel="noopener"
@@ -148,6 +167,9 @@ const schemaCss =
           </li>
         ))}
       </ul>
+      <p class="svc-note text-muted mt-3 mb-0 text-sm leading-normal md:hidden">
+        {serviceExtras.panelNote}
+      </p>
       <div class="svc-schema relative hidden aspect-[4/5] min-[1100px]:block" aria-hidden="true">
         {Array.from({ length: 9 }, (_, i) => (
           <span class={`svc-blk svc-b${i} absolute`} style={`view-transition-name: svc-b${i}`} />
@@ -194,12 +216,41 @@ const schemaCss =
     font-size: clamp(40px, 5vw, 76px);
     line-height: 1.3;
   }
+  /* El h2 toma la letra del bloque del título; las copias invisibles van fuera de él. */
+  .svc-h {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  /* Escritorio bajo: el título se mide también contra el alto de la pantalla. */
+  @media (min-width: 761px) and (max-height: 900px) {
+    .svc-q {
+      font-size: clamp(36px, min(5vw, 8.5svh), 76px);
+    }
+  }
   .svc-said,
+  .svc-q .svc-ghost,
   .svc[data-state='answer'] .svc-ask {
     display: none;
   }
   .svc[data-state='answer'] .svc-said {
     display: inline;
+  }
+
+  /* Nada se mueve al cambiar de situación: lo que cambia de largo reserva el alto de su variante
+     más larga, con todas las variantes en la misma celda y solo la real a la vista. */
+  .svc-stack,
+  .svc[data-state='answer'] .svc-q {
+    display: grid;
+  }
+  .svc-stack > *,
+  .svc[data-state='answer'] .svc-q > * {
+    grid-area: 1 / 1;
+  }
+  .svc[data-state='answer'] .svc-q .svc-ghost {
+    display: block;
+  }
+  .svc-ghost {
+    visibility: hidden;
   }
 
   .svc-body {
@@ -212,6 +263,7 @@ const schemaCss =
     display: flex;
     width: 100%;
     flex-direction: column;
+    align-items: flex-start;
     gap: 4px;
     padding: 16px 0;
     border: 0;
@@ -224,6 +276,14 @@ const schemaCss =
   }
   .svc-meta {
     font-size: 15px;
+  }
+  @media (min-width: 761px) and (max-height: 900px) {
+    .svc-body {
+      margin-top: 12px;
+    }
+    .svc-opt {
+      padding: 11px 0;
+    }
   }
   .svc-opt:hover .svc-sit {
     text-decoration: underline;
@@ -240,6 +300,17 @@ const schemaCss =
   .svc-panel:not([hidden]) {
     display: flex;
     flex-direction: column;
+  }
+  /* Con una respuesta abierta, las otras siguen en la misma celda, invisibles: la caja mide lo
+     que la más larga y no cambia de alto al elegir otra. El nombre de la transición va solo en la
+     que está a la vista (no puede repetirse). */
+  .svc[data-state='answer'] .svc-panel[hidden] {
+    display: flex;
+    flex-direction: column;
+    visibility: hidden;
+  }
+  .svc-panel[hidden] {
+    view-transition-name: none;
   }
   /* El esquema de lo que recibes: bloques planos, contorno de papel; el llamado en menta. */
   .svc-blk {
@@ -270,6 +341,29 @@ const schemaCss =
       width: min(100%, 380px);
       justify-self: center;
     }
+  }
+
+  /* La elegida lleva el ">" del logo, en menta. Todas le guardan el lugar, así ninguna cambia de
+     largo (ni baja de línea) al elegirla. */
+  .svc-end {
+    white-space: nowrap;
+  }
+  .svc[data-state='answer'] .svc-end::after {
+    content: '';
+    display: inline-block;
+    width: calc(0.85em * var(--ur-chev-ratio));
+    height: 0.85em;
+    margin-left: 0.45em;
+    background: var(--select-strong);
+    clip-path: var(--ur-chev);
+    visibility: hidden;
+  }
+  .svc[data-state='answer'] .svc-opt[aria-expanded='true'] .svc-end::after {
+    visibility: visible;
+  }
+  /* El precio corto de cada opción solo se usa en el celular, con una respuesta abierta. */
+  .svc-cost {
+    display: none;
   }
 
   /* Desde tablet, con respuesta: opciones en una columna angosta, la respuesta al medio y el
@@ -326,19 +420,10 @@ const schemaCss =
     .svc[data-state='answer'] .svc-meta {
       font-size: 14px;
     }
-    /* La elegida lleva el ">" del logo, en menta. */
-    .svc[data-state='answer'] .svc-opt[aria-expanded='true'] .svc-sit::after {
-      content: '';
-      display: inline-block;
-      width: calc(0.85em * var(--ur-chev-ratio));
-      height: 0.85em;
-      margin-left: 0.45em;
-      background: var(--select-strong);
-      clip-path: var(--ur-chev);
-    }
     .svc[data-state='answer'] .svc-panel {
       grid-column: 2;
       grid-row: 1 / span 4;
+      align-self: stretch;
       min-height: 400px;
     }
   }
@@ -353,8 +438,29 @@ const schemaCss =
     }
   }
 
-  /* Móvil, con respuesta: tu respuesta arriba, el detalle debajo y las otras situaciones como
-     enlaces chicos al final, para cambiar sin salirse de la pantalla. */
+  /* Escritorio bajo: la caja de la respuesta aprieta su aire; el esquema, al elegir, se mide contra
+     el alto, y con la respuesta abierta sale en las pantallas más bajas: ahí manda que se vean el
+     precio y el botón sin desplazarse. */
+  @media (min-width: 761px) and (max-height: 900px) {
+    .svc-panel {
+      padding: clamp(20px, min(2.4vw, 3.2svh), 36px);
+    }
+    .svc[data-state='choose'] .svc-schema {
+      width: min(100%, 380px, 50svh);
+    }
+  }
+  @media (min-width: 761px) and (max-height: 720px) {
+    .svc[data-state='answer'] .svc-body {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    }
+    .svc[data-state='answer'] .svc-schema {
+      display: none;
+    }
+  }
+
+  /* Móvil, con respuesta: tu respuesta arriba, el detalle debajo y las cuatro situaciones como
+     enlaces chicos al final, en el mismo orden de siempre y con su precio en columna: se cambia
+     con un toque, se comparan los precios y nada cambia de lugar. */
   @media (max-width: 760px) {
     .svc-q {
       font-size: clamp(32px, 9vw, 40px);
@@ -378,50 +484,141 @@ const schemaCss =
       margin-top: 12px;
     }
     .svc[data-state='answer'] .svc-list {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
       border-top: 0;
     }
     .svc[data-state='answer'] .svc-item {
       display: contents;
     }
+    /* Las respuestas, todas en la primera fila; las otras situaciones caen debajo. */
     .svc[data-state='answer'] .svc-panel {
-      order: -1;
-      margin-bottom: 12px;
-      padding: 16px;
-    }
-    .svc[data-state='answer'] .svc-opt[aria-expanded='true'] {
-      display: none;
+      grid-area: 1 / 1;
+      margin-bottom: 8px;
+      padding: 14px;
     }
     .svc[data-state='answer'] .svc-opt {
-      padding: 7px 0;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 6px 0;
       border-bottom: 0;
     }
-    .svc[data-state='answer'] .svc-sit {
+    .svc[data-state='answer'] .svc-sit,
+    .svc[data-state='answer'] .svc-cost {
       font-size: 15px;
       font-weight: 500;
+    }
+    .svc[data-state='answer'] .svc-sit {
       text-decoration: underline;
       text-underline-offset: 3px;
     }
     .svc[data-state='answer'] .svc-meta {
       display: none;
     }
+    .svc[data-state='answer'] .svc-cost {
+      display: inline;
+      color: var(--mu);
+      white-space: nowrap;
+    }
+    /* La abierta: en negrita, sin subrayado y con el ">". */
+    .svc[data-state='answer'] .svc-opt[aria-expanded='true'] .svc-sit {
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .svc[data-state='answer'] .svc-opt[aria-expanded='true'] .svc-cost {
+      color: var(--tx);
+    }
+    /* Aquí el precio va a la derecha y nada se corre al abrir otra: el ">" de las cerradas no
+       guarda su lugar, que en un celular angosto bajaba una línea vacía. */
+    .svc[data-state='answer'] .svc-opt:not([aria-expanded='true']) .svc-end::after {
+      display: none;
+    }
+    /* El panel se nombra bajo la lista; en la respuesta, solo si cabe (ver abajo), con el nombre. */
+    .svc-name,
+    .svc-addons,
+    .svc[data-state='answer'] .svc-note {
+      display: none;
+    }
   }
-  /* Celulares bajos: la frase del servicio y el precio bastan; las otras situaciones van en línea. */
+  /* Celulares angostos: un punto menos, así cada situación cabe en una línea junto a su precio. */
+  @media (max-width: 380px) {
+    .svc[data-state='answer'] .svc-sit,
+    .svc[data-state='answer'] .svc-cost {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 760px) and (min-height: 840px) {
+    .svc-name {
+      display: block;
+    }
+    .svc-addons {
+      display: inline;
+    }
+  }
+  /* Celulares bajos: la frase del servicio y el precio bastan; las otras situaciones, más juntas. */
   @media (max-width: 760px) and (max-height: 700px) {
     .svc[data-state='answer'] .svc-summary {
       display: none;
     }
-    .svc[data-state='answer'] .svc-list {
-      flex-flow: row wrap;
-      column-gap: 16px;
+    .svc[data-state='answer'] .svc-opt {
+      padding: 4px 0;
+    }
+  }
+  /* Celulares muy bajos (320 × 568): la escena sube un poco y todo se achica lo justo para que
+     quepa entera sobre la rueda, con la pregunta o con una respuesta abierta y sus condiciones. */
+  @media (max-width: 760px) and (max-height: 600px) {
+    #servicios.scene {
+      padding-top: 68px;
+      padding-bottom: 82px;
+    }
+    .svc-q {
+      font-size: 26px;
+    }
+    .svc-body {
+      margin-top: 12px;
+    }
+    .svc-opt {
+      padding: 8px 0;
+    }
+    .svc-sit {
+      font-size: 17px;
+      line-height: 1.2;
+    }
+    .svc-meta {
+      font-size: 14px;
+    }
+    .svc[data-state='answer'] .svc-q {
+      font-size: 21px;
+    }
+    .svc[data-state='answer'] .svc-body {
+      margin-top: 6px;
     }
     .svc[data-state='answer'] .svc-panel {
-      flex-basis: 100%;
+      margin-bottom: 6px;
+      padding: 12px;
+    }
+    .svc[data-state='answer'] .svc-phrase {
+      font-size: 17px;
+    }
+    .svc[data-state='answer'] .svc-anchor {
+      padding-top: 8px;
+    }
+    .svc[data-state='answer'] .svc-extra {
+      margin-top: 4px;
+      font-size: 12px;
+    }
+    .svc[data-state='answer'] .svc-anchor .pill {
+      margin-top: 10px;
     }
     .svc[data-state='answer'] .svc-opt {
-      width: auto;
-      padding: 4px 0;
+      gap: 8px;
+      padding: 3px 0;
+    }
+    .svc[data-state='answer'] .svc-sit,
+    .svc[data-state='answer'] .svc-cost {
+      font-size: 13px;
     }
   }
 
@@ -471,10 +668,10 @@ const schemaCss =
       o.setAttribute('aria-expanded', String(on));
       panel(o).hidden = !on;
     }
-    // Contacto la recuerda durante esta visita para armar un mensaje útil.
-    const chosen = { id: opt.dataset['svcOpt']!, fill: opt.dataset['fill']! };
-    sessionStorage.setItem(situationKey, JSON.stringify(chosen));
-    window.dispatchEvent(new CustomEvent('ur:situation'));
+    // Contacto la recuerda durante esta visita para preseleccionar su formulario.
+    sessionStorage.setItem(situationKey, JSON.stringify({ id: opt.dataset['svcOpt']! }));
+    // El detalle es la opción elegida, para la medición (Base.astro).
+    window.dispatchEvent(new CustomEvent('ur:situation', { detail: opt.dataset['svcOpt']! }));
   };
   for (const o of opts)
     o.addEventListener('click', () => {

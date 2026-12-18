@@ -28,12 +28,14 @@ export const services: Service[] = [
     time: '1 a 2 semanas',
   },
   {
-    id: 'new-site',
-    situation: 'Todavía no tengo web',
-    name: 'Sitio nuevo',
-    phrase: 'Tu negocio, en internet.',
+    id: 'site',
+    // Landing y sitio se distinguen por cuánto hay que mostrar, no por tener o no web.
+    situation: 'Quiero mostrar todo lo que hago',
+    name: 'Sitio',
+    // En celulares bajos el resumen no cabe: la frase sola tiene que marcar la diferencia con la landing.
+    phrase: 'Varias páginas, una para cada cosa que haces.',
     summary:
-      'Las secciones que tu negocio necesita, diseñadas para tu marca y no sacadas de una plantilla. Rápido en el celular y fácil de encontrar en Google.',
+      'Tus servicios, tus trabajos y cómo llegar. Diseñado para tu marca, no sacado de una plantilla, y fácil de encontrar en Google.',
     note: 'dominio y hosting a tu nombre',
     fromPrice: '$650.000',
     time: '3 a 4 semanas',
@@ -67,6 +69,8 @@ export const serviceExtras = {
   addOns:
     'Puedes sumarle un panel para hacer los cambios tú (+ $250.000) o algo especial, como reservas o un cotizador, que vemos juntos.',
   terms: 'Precio final con boleta. Incluye 30 días de ajustes.',
+  /** En el celular, bajo la lista: ahí se comparan los precios y el panel siempre se ve. */
+  panelNote: 'A cualquiera puedes sumarle un panel para hacer los cambios tú (+ $250.000).',
 };
 
 /** Las palabras de la firma en el hero, cada una con su frase en español pegada. */
@@ -85,12 +89,21 @@ const whatsappNumber = (import.meta.env.PUBLIC_WHATSAPP_NUMBER ?? '').replace(/\
 export const whatsappUrl = (text: string) =>
   `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
 
+/** Todos los mensajes de WhatsApp parten igual, así sé que vienen del sitio. */
+export const siteMessage = (...parts: string[]) =>
+  ['Hola Javier, vengo de tu sitio.', ...parts.filter(Boolean)].join(' ');
+
 export const hero = {
-  /** Qué hago, para quién y cómo: fijo bajo la firma, no cambia con la palabra. */
+  /** Qué hago y para quién: fijo bajo la frase de la firma, en tinta (el segundo nivel). */
+  what: 'Sitios web para pymes y emprendedores de todo Chile.',
+  /** Cómo trabajo, en gris; la promesa de la cotización cierra la misma frase. */
   intro:
-    'Sitios web para pymes y emprendedores de todo Chile. Sin intermediarios: hablas directo con quien los diseña y los hace, por WhatsApp o videollamada.',
+    'Sin intermediarios: hablas directo con quien los diseña y los hace, por WhatsApp o videollamada.',
   promise: 'Te envío la cotización exacta en 24 horas.',
   whatsapp: 'Escríbeme por WhatsApp',
+  /** Quien llega decidido escribe directo, sin pasar por las escenas. Neutro: sirve tenga o no
+      web; su situación la cuenta en el chat. */
+  message: siteMessage('¿Conversamos?'),
   projects: 'Ver proyectos',
 };
 
@@ -110,6 +123,9 @@ export interface ClientProject {
   url?: string;
   /** Destacado: aparece en la escena Proyectos de la home. El resto, solo en todos los proyectos. */
   featured?: boolean;
+  /** Tiene sus grabaciones en public/proyectos (<id>-escritorio y <id>-movil, en .mp4 y .jpg).
+      Sin grabaciones no se muestra en ninguna parte, para que no quede un marcador a la vista. */
+  recorded?: boolean;
 }
 
 export interface OwnProject {
@@ -122,6 +138,9 @@ export interface OwnProject {
   note?: string;
   /** Destacado: aparece en la escena Proyectos de la home. El resto, solo en todos los proyectos. */
   featured?: boolean;
+  /** Tiene sus grabaciones en public/proyectos (<id>-escritorio y <id>-movil, en .mp4 y .jpg).
+      Sin grabaciones no se muestra en ninguna parte, para que no quede un marcador a la vista. */
+  recorded?: boolean;
 }
 
 export const projects = {
@@ -139,6 +158,7 @@ export const projects = {
         imageAlt: '[captura de DAR Ingeniería]',
         url: 'https://daringenieria.cl',
         featured: true,
+        recorded: true,
       },
     ] satisfies ClientProject[],
   },
@@ -146,6 +166,8 @@ export const projects = {
     title: 'Del estudio',
     note: 'Nacieron para resolver problemas reales y probar ideas. Muestran lo que puedo construir para tu negocio.',
     linkLabel: 'Ver sitio',
+    // Cervecerías: falta confirmar que se pueda mostrar. CutLog: faltan su frase y sus grabaciones.
+    // Quedan ocultos hasta tener grabaciones (recorded).
     items: [
       {
         id: 'brewery-protocols',
@@ -163,6 +185,7 @@ export const projects = {
         headline: 'Para saber cómo te tratan en una postulación, antes de postular.',
         url: 'https://greatplacetoapply.vercel.app',
         note: '↑ no prendió, pero está completa y funciona',
+        recorded: true,
       },
       {
         id: 'the-verb-project',
@@ -170,8 +193,17 @@ export const projects = {
         headline: 'Los verbos irregulares del inglés, como juego y no como lista.',
         url: 'https://theverbproject.vercel.app',
         featured: true,
+        recorded: true,
       },
     ] satisfies OwnProject[],
+  },
+  /** Cierre de todos los proyectos: que la página no termine sin salida. */
+  close: {
+    title: '¿Y el tuyo?',
+    text: `Cuéntame qué necesitas. ${hero.promise}`,
+    whatsapp: hero.whatsapp,
+    message: siteMessage('Vi tus proyectos.', '¿Conversamos?'),
+    prices: 'Ver precios',
   },
 };
 
@@ -225,10 +257,19 @@ export const processSection = {
   ] satisfies ProcessStep[],
 };
 
+/** Dónde trabajo y mi correo, en una línea al final de Contacto y de /proyectos. */
+export const reach = {
+  place: 'Trabajo desde Santiago, para todo Chile.',
+  /** Vacío hasta que el dominio y su reenvío funcionen; entonces, 'hola@urstudio.cl'. Sin correo,
+      la línea dice solo el lugar. */
+  email: '',
+  emailLead: 'Mi correo es',
+};
+
 export const closingSection = {
   title: '¿El siguiente eres tú?',
   /** La frase en español pegada a la firma; también es la etiqueta del campo. */
-  help: '¿Cómo quieres que esté tu negocio? Escribe una palabra, como online o visible, y te armo el mensaje.',
+  help: '¿Cómo quieres que esté tu negocio? Si quieres, escribe una palabra, como online o visible, y la sumo al mensaje.',
   previewLabel: 'Así llega a mi WhatsApp',
   photoAlt: 'Javier Urbina Rathgeb',
   button: 'Enviar por WhatsApp',
@@ -236,12 +277,13 @@ export const closingSection = {
     '¿Prefieres escribir con calma? Usa el formulario. Respondo en el día, de lunes a viernes.',
 };
 
-/** La palabra va sola y citada, para no mezclar idiomas dentro de la frase. */
-/** Si eligió su situación en Servicios, el mensaje la lleva: así sé qué responder. */
-export const wordMessage = (word: string, situation = '') =>
-  `Hola Javier, vengo de tu sitio. ${situation ? `Hoy, ${situation}. ` : ''}Mi palabra: “${word}”. ¿Conversamos?`;
+/** El mensaje de Contacto es genérico; la palabra es opcional y va sola y citada, para no mezclar
+    idiomas dentro de la frase. La situación solo va en el botón de cada respuesta de Servicios. */
+export const wordMessage = (word = '') =>
+  siteMessage(word && `Mi palabra: “${word}”.`, '¿Conversamos?');
 
-/** Clave de sessionStorage con la situación elegida en Servicios ({ id, fill }). */
+/** Clave de sessionStorage con la última situación tocada en Servicios ({ id }): preselecciona
+    "¿Qué necesitas?" en el formulario de Contacto. */
 export const situationKey = 'ur:situation';
 
 export const contactForm = {
@@ -260,7 +302,7 @@ export const contactForm = {
     need: '¿Qué necesitas?',
     message: 'Cuéntame un poco',
   },
-  needOptions: ['Landing', 'Sitio nuevo', 'Rediseño', 'Sitio con tienda', 'Otro'],
+  needOptions: ['Landing', 'Sitio', 'Rediseño', 'Sitio con tienda', 'Otro'],
   submit: 'Enviar mensaje',
   sending: 'Enviando…',
   success: 'Listo, recibí tu mensaje. Te respondo en el día.',

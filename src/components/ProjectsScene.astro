@@ -1,30 +1,18 @@
 ---
 // Escena Proyectos: un índice angosto y la grabación del proyecto elegido.
-import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
 import { projects } from '../data/home';
 
 // Proyectos en el estante: primero los de clientes, después los del estudio.
-// Material de cada proyecto: una grabación de escritorio y una del celular (en public/proyectos).
-interface CaseMedia {
-  desktopVideo?: { src: string; poster: string };
-  mobileVideo?: { src: string; poster: string };
-  desktopImage?: ImageMetadata;
-}
-// Cortes generados con scripts/video (public/proyectos/<id>-escritorio.mp4 y <id>-movil.mp4).
-const withCuts = (id: string): CaseMedia => ({
-  desktopVideo: {
-    src: `/proyectos/${id}-escritorio.mp4`,
-    poster: `/proyectos/${id}-escritorio.jpg`,
-  },
-  mobileVideo: { src: `/proyectos/${id}-movil.mp4`, poster: `/proyectos/${id}-movil.jpg` },
+// Material de cada proyecto: una grabación de escritorio y una del celular, generadas con
+// scripts/video (public/proyectos/<id>-escritorio y <id>-movil, en .mp4 y su póster .jpg).
+const cuts = (id: string) => ({
+  desktop: { src: `/proyectos/${id}-escritorio.mp4`, poster: `/proyectos/${id}-escritorio.jpg` },
+  mobile: { src: `/proyectos/${id}-movil.mp4`, poster: `/proyectos/${id}-movil.jpg` },
 });
-const mediaById: Record<string, CaseMedia> = {
-  dar: withCuts('dar'),
-  'the-verb-project': withCuts('the-verb-project'),
-  'great-place-to-apply': withCuts('great-place-to-apply'),
-};
-const projectCount = projects.clients.items.length + projects.own.items.length;
+// Solo se muestran los proyectos con grabaciones: ninguno queda como marcador.
+const projectCount = [...projects.clients.items, ...projects.own.items].filter(
+  (p) => p.recorded,
+).length;
 const shelf = [
   ...projects.clients.items.map((p) => ({
     id: p.id,
@@ -35,6 +23,7 @@ const shelf = [
     url: p.url,
     note: undefined as string | undefined,
     featured: p.featured ?? false,
+    recorded: p.recorded ?? false,
   })),
   ...projects.own.items.map((p) => ({
     id: p.id,
@@ -45,20 +34,58 @@ const shelf = [
     url: p.url,
     note: p.note,
     featured: p.featured ?? false,
+    recorded: p.recorded ?? false,
   })),
 ]
   // La escena muestra solo los destacados; todos están en /proyectos.
-  .filter((p) => p.featured)
+  .filter((p) => p.featured && p.recorded)
   .map((p, i, all) => ({
     ...p,
-    media: mediaById[p.id] ?? {},
-    imageAlt: `[captura de ${p.name}]`,
+    media: cuts(p.id),
     // La primera de cada grupo lleva el rótulo del grupo antes.
     lead: i === 0 || all[i - 1]?.group !== p.group,
   }));
 ---
 
 <section id="proyectos" tabindex="-1" class="scene work" data-cases>
+  {/* El título encabeza el índice en escritorio; en móvil va solo, entre el logo y el video.
+      Va primero para que sin JS el título quede arriba y el teclado recorra el índice antes. */}
+  <div class="pj-side">
+    <h2 class="pj-title" data-title>
+      {projects.title}
+    </h2>
+    <nav class="pj-list" id="pj-index" aria-label="Proyectos">
+      <button class="pj-close" type="button" data-close>
+        Cerrar
+      </button>
+      <ul>
+        {shelf.map((item, i) => (
+          <>
+            {item.lead && (
+              <li class="pj-group">
+                {item.group === 'client' ? 'Con clientes' : 'Del estudio, proyectos propios'}
+              </li>
+            )}
+            <li>
+              <button
+                class="pj-tab"
+                type="button"
+                aria-controls={`case-${item.id}`}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+              >
+                <span>{item.name}</span>
+              </button>
+            </li>
+          </>
+        ))}
+      </ul>
+      {projectCount > shelf.length && (
+        <a class="pj-all" href="/proyectos">
+          {projects.allLabel} ({projectCount})
+        </a>
+      )}
+    </nav>
+  </div>
   {/* Un solo encuadre por proyecto: la grabación de escritorio en pantallas grandes, la del celular en móvil. */}
   <div class="pj-frames">
     {shelf.map((item, i) => (
@@ -70,42 +97,26 @@ const shelf = [
         tabindex="-1"
       >
         <div class="pj-media">
-          {item.media.desktopVideo ? (
-            <video
-              class="pj-desk"
-              muted
-              loop
-              playsinline
-              preload="none"
-              poster={item.media.desktopVideo.poster}
-              src={item.media.desktopVideo.src}
-              aria-label={`${item.name} en escritorio`}
-            />
-          ) : item.media.desktopImage ? (
-            <Image
-              class="pj-desk"
-              src={item.media.desktopImage}
-              alt={`${item.name} en escritorio`}
-              widths={[800, 1400]}
-              sizes="70vw"
-            />
-          ) : (
-            <div class="pj-desk pj-empty">[grabación de {item.name} en escritorio]</div>
-          )}
-          {item.media.mobileVideo ? (
-            <video
-              class="pj-phone"
-              muted
-              loop
-              playsinline
-              preload="none"
-              poster={item.media.mobileVideo.poster}
-              src={item.media.mobileVideo.src}
-              aria-label={`${item.name} en el celular`}
-            />
-          ) : (
-            <div class="pj-phone pj-empty">[grabación de {item.name} en el celular]</div>
-          )}
+          <video
+            class="pj-desk"
+            muted
+            loop
+            playsinline
+            preload="none"
+            poster={item.media.desktop.poster}
+            src={item.media.desktop.src}
+            aria-label={`${item.name} en escritorio`}
+          />
+          <video
+            class="pj-phone"
+            muted
+            loop
+            playsinline
+            preload="none"
+            poster={item.media.mobile.poster}
+            src={item.media.mobile.src}
+            aria-label={`${item.name} en el celular`}
+          />
         </div>
         <div class="pj-text">
           <h3 id={`case-title-${item.id}`}>{item.headline}</h3>
@@ -164,37 +175,6 @@ const shelf = [
       </svg>
     </button>
   </div>
-  <nav class="pj-list" id="pj-index" aria-label="Proyectos">
-    <button class="pj-close" type="button" data-close>
-      Cerrar
-    </button>
-    <ul>
-      {shelf.map((item, i) => (
-        <>
-          {item.lead && (
-            <li class="pj-group">
-              {item.group === 'client' ? 'Con clientes' : 'Del estudio, proyectos propios'}
-            </li>
-          )}
-          <li>
-            <button
-              class="pj-tab"
-              type="button"
-              aria-controls={`case-${item.id}`}
-              aria-pressed={i === 0 ? 'true' : 'false'}
-            >
-              <span>{item.name}</span>
-            </button>
-          </li>
-        </>
-      ))}
-    </ul>
-    {projectCount > shelf.length && (
-      <a class="pj-all" href="/proyectos">
-        {projects.allLabel} ({projectCount})
-      </a>
-    )}
-  </nav>
 </section>
 
 <script>
@@ -231,16 +211,21 @@ const shelf = [
     list.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && list.hasAttribute('data-expanded')) expand(false);
     });
-    // Móvil: el video termina donde empieza el titular.
+    // Móvil: el video empieza bajo el título y termina donde empieza el titular.
+    const title = casesScene.querySelector<HTMLElement>('[data-title]')!;
     const measureFoot = () => {
       const caption = captions[current];
       if (!caption || caption.offsetParent === null) return;
+      const box = casesScene.getBoundingClientRect();
       const top = caption.getBoundingClientRect().top;
-      const bottom = casesScene.getBoundingClientRect().bottom;
-      if (bottom > top) casesScene.style.setProperty('--pj-foot', `${Math.round(bottom - top)}px`);
+      if (box.bottom > top)
+        casesScene.style.setProperty('--pj-foot', `${Math.round(box.bottom - top)}px`);
+      const head = title.getBoundingClientRect().bottom - box.top;
+      casesScene.style.setProperty('--pj-head', `${Math.round(head)}px`);
     };
     addEventListener('resize', measureFoot);
     measureFoot();
+    void document.fonts.ready.then(measureFoot);
     const syncVideos = () => {
       const active = document.documentElement.dataset.scene === 'proyectos' && !still.matches;
       frames.forEach((f, j) =>
@@ -274,10 +259,9 @@ const shelf = [
         casesScene.style.removeProperty('--frame-top');
         return;
       }
-      const list = casesScene.querySelector<HTMLElement>('.pj-list')!;
-      const li = tabs[current]!.closest('li')!;
-      const top = list.offsetTop + li.offsetTop + tabs[current]!.offsetHeight + 6;
-      casesScene.style.setProperty('--frame-top', `${top}px`);
+      const tab = tabs[current]!.getBoundingClientRect();
+      const top = tab.bottom - casesScene.getBoundingClientRect().top + 6;
+      casesScene.style.setProperty('--frame-top', `${Math.round(top)}px`);
     };
     tabs.forEach((t, i) =>
       t.addEventListener('click', () => {
@@ -388,16 +372,6 @@ const shelf = [
   .pj-phone {
     display: none;
   }
-  .pj-empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px 16px 16px 30%;
-    text-align: center;
-    font-size: 14px;
-    color: var(--ink-soft);
-    background: var(--surface);
-  }
   /* El titular, en un bloque menta montado sobre el corte (menta intensa en los del estudio). */
   .pj-text {
     position: absolute;
@@ -435,8 +409,8 @@ const shelf = [
     font-size: 13px;
   }
 
-  /* El índice: nombres en tamaño de lectura; el elegido queda seleccionado, como la palabra de la firma. */
-  .pj-list {
+  /* La columna del índice: el título de la escena y, debajo, los nombres. Centrada en el alto. */
+  .pj-side {
     position: absolute;
     z-index: 3;
     left: calc(var(--pad) + var(--wheel-space));
@@ -447,6 +421,16 @@ const shelf = [
     flex-direction: column;
     justify-content: center;
   }
+  /* El título va chico al lado de la grabación: aquí el protagonista es el trabajo. */
+  .pj-title {
+    margin: 0 0 28px;
+    font-size: clamp(21px, 1.7vw, 26px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  /* El índice: nombres en tamaño de lectura; el elegido queda seleccionado, como la palabra de la firma. */
   .pj-list ul {
     list-style: none;
     padding: 0;
@@ -507,12 +491,16 @@ const shelf = [
     .work {
       --frame-h: clamp(300px, calc(100svh - 540px), 560px);
     }
-    .pj-list {
+    .pj-side {
       top: 96px;
       bottom: 120px;
       width: auto;
       right: var(--pad);
       justify-content: flex-start;
+    }
+    .pj-title {
+      margin-bottom: 20px;
+      font-size: clamp(22px, 3vw, 28px);
     }
     .pj-list li:has([aria-pressed='true']) {
       padding-bottom: calc(var(--frame-h) + 16px);
@@ -545,8 +533,8 @@ const shelf = [
     }
   }
 
-  /* Móvil: de arriba abajo, el logo, el video con todo el alto que queda, el titular en papel
-     (nunca sobre el video), la barra con el proyecto actual y sus flechas, y la rueda.
+  /* Móvil: de arriba abajo, el logo, el título, el video con todo el alto que queda, el titular en
+     papel (nunca sobre el video), la barra con el proyecto actual y sus flechas, y la rueda.
      Tocar el nombre sube el índice completo como una hoja. La rueda ocupa 84 px abajo
      (sus nombres quedan a unos 56 px del borde). */
   @media (max-width: 760px) {
@@ -557,9 +545,22 @@ const shelf = [
       display: flex;
     }
     .pj-frames {
-      /* Termina donde empieza el titular (lo mide el script). */
-      inset: 64px 0 calc(var(--pj-foot, 300px) + 16px);
+      /* Entre el título y el titular (los mide el script). */
+      inset: calc(var(--pj-head, 96px) + 12px) 0 calc(var(--pj-foot, 300px) + 16px);
       touch-action: pan-y;
+    }
+    /* El título y el índice se acomodan solos: el título bajo el logo, el índice como hoja. */
+    .pj-side {
+      display: contents;
+    }
+    .pj-title {
+      position: absolute;
+      z-index: 4;
+      top: 66px;
+      left: var(--pad);
+      right: var(--pad);
+      margin: 0;
+      font-size: clamp(17px, 4.8vw, 20px);
     }
     .pj-frame::before,
     .pj-media {
@@ -672,6 +673,7 @@ const shelf = [
     /* El índice: sube desde la barra y tapa el video; la rueda queda a la vista. */
     .pj-list {
       display: block;
+      position: absolute;
       inset: 64px 0 84px;
       width: auto;
       z-index: 5;
@@ -731,6 +733,15 @@ const shelf = [
     height: 80svh;
     visibility: visible;
     clip-path: none;
+  }
+  html:not(.js) .pj-side {
+    position: static;
+    display: block;
+    width: auto;
+    padding: 96px var(--pad) 24px;
+  }
+  html:not(.js) .pj-title {
+    position: static;
   }
   html:not(.js) .pj-list {
     display: none;
