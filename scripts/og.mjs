@@ -14,6 +14,8 @@ const token = (name) => {
   return value;
 };
 const chev = css.match(/--ur-chev:\s*(polygon\([^;]+\));/)?.[1];
+// Los puntos con que se arma el ">" (--chev-out-top y los demás): van en la misma regla.
+const chevPoints = (css.match(/--chev-[a-z-]+:\s*[^;]+;/g) ?? []).join(' ');
 const chevRatio = Number(css.match(/--ur-chev-ratio:\s*([\d.]+);/)?.[1]);
 if (!chev || !chevRatio) throw new Error('Falta el ">" (--ur-chev) en global.css');
 
@@ -56,6 +58,7 @@ body {
   left: 742px;
   top: -320px;
   background: ${token('surface')};
+  ${chevPoints}
   clip-path: ${chev};
 }
 .box {

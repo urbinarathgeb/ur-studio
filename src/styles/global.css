@@ -45,8 +45,22 @@
 
 :root {
   /* El ">" del logo: el espacio entre la u y la r, medido del SVG (LogoUr). No es un ">" literal:
-     los brazos se afinan hacia la punta y la punta va bajo el centro (57 %). Proporción 0,404. */
-  --ur-chev: polygon(0 0, 76.5% 0, 100% 57.1%, 76.9% 100%, 1.2% 100%, 78.1% 57.1%);
+     los brazos se afinan hacia la punta y la punta va bajo el centro (57 %). Proporción 0,404.
+     Sus puntos van una sola vez, como fracción del ancho, porque con ellos se arma también el
+     barrido entre escenas (Stage.astro), que mueve el ">" por la pantalla. */
+  --chev-out-top: 0.765;
+  --chev-out-bottom: 0.769;
+  --chev-in-tip: 0.781;
+  --chev-in-bottom: 0.012;
+  --chev-tip: 57.1%;
+  --ur-chev: polygon(
+    0 0,
+    calc(var(--chev-out-top) * 100%) 0,
+    100% var(--chev-tip),
+    calc(var(--chev-out-bottom) * 100%) 100%,
+    calc(var(--chev-in-bottom) * 100%) 100%,
+    calc(var(--chev-in-tip) * 100%) var(--chev-tip)
+  );
   --ur-chev-ratio: 0.404;
   --ink: var(--color-ink);
   --ink-soft: var(--color-ink-soft);
