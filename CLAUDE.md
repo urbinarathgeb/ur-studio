@@ -16,16 +16,18 @@ Sitio de UR studio, estudio de diseño y desarrollo web en Santiago, Chile.
 - Astro 5 + Tailwind 4 (vía `@tailwindcss/vite`), desplegado en Vercel. Sin CMS: el contenido vive en el código.
 - **pnpm, nunca npm.** `pnpm dev` (localhost:4321), `pnpm dev:red` (accesible desde otros dispositivos de la red, para probar en el teléfono), `pnpm build`, `pnpm preview`. Los builds permitidos están en `pnpm-workspace.yaml`.
 - Componentes propios sobre el sistema de marca. Nada de librerías de componentes genéricas.
-- Estructura: `src/pages` (home e `/proyectos`), `src/layouts/Base.astro` (meta, SEO, modo prueba), `src/components` (una escena por componente, más `Stage`, `HeroStory`, `SceneNav` y `LogoUr`), `src/scripts/stage.ts` (escenario y rueda), `src/data` (contenido) y `src/styles/global.css` (tokens, base y utilidades propias).
+- Estructura: `src/pages` (home e `/proyectos`), `src/layouts/Base.astro` (meta, SEO, modo prueba), `src/components` (una escena por componente, más `Stage`, `HeroStory`, `SceneNav`, `LogoUr` y `ReachLine`), `src/scripts/stage.ts` (escenario y rueda), `src/data` (contenido) y `src/styles/global.css` (tokens, base y utilidades propias).
 - Estilos: Tailwind para lo estático, CSS propio dentro del componente para los mecanismos (ver `DESIGN.md`, Estilos). Tailwind sin su reset (preflight).
 - Calidad de código: TypeScript estricto (`astro/tsconfigs/strictest`), ESLint (Astro + jsx-a11y estricto), Prettier (plugins Astro y Tailwind), `.editorconfig`. **`pnpm check`** corre `astro check`, ESLint y Prettier; se corre al cerrar cada sección y debe quedar en cero. `pnpm format` formatea. Sin ganchos de pre-commit.
 - TypeScript 6 fijo: `astro check` aún no soporta TypeScript 7.
-- Fuentes servidas desde el sitio, sin Google Fonts: Parkinsans vía Fontsource, la única familia. `public/fonts/shantell-sans-note.woff2` ya no se carga: solo lo usa `scripts/og.py`, que hace la imagen para compartir con la marca anterior (por rehacer).
+- Fuentes servidas desde el sitio, sin Google Fonts: Parkinsans vía Fontsource, la única familia.
 - Interacción con scripts propios de Astro, sin frameworks. La "ur" del hero se abre una sola vez en cada navegador (se recuerda en `localStorage`); `?intro` en la dirección lo repite.
 - Formulario: Web3Forms (sin servidor; la clave de acceso es pública por diseño). Antispam con honeypot, sin captcha. Debe funcionar sin JavaScript.
 - Variables de entorno públicas en `.env.example` (tipadas en `src/env.d.ts`): `PUBLIC_PREVIEW=true` marca la versión de prueba (el formulario avisa en vez de enviar y el sitio no se indexa); `PUBLIC_WEB3FORMS_KEY`, `PUBLIC_WHATSAPP_NUMBER` y `PUBLIC_SITE_URL` se cargan en Vercel.
-- Imagen para compartir (`public/og.png`) generada con `scripts/og.py` (texto en trazos con fonttools); favicon desde el ícono del Figma de marca.
-- Contenido pendiente va entre corchetes, por ejemplo "[captura de CutLog]".
+- Imagen para compartir (`public/og.png`, 1200 × 630): la firma "UR visible" con su frase, hecha con `node scripts/og.mjs`, que toma los colores, el ">" y el logo del código y Parkinsans de `node_modules` (necesita `playwright-core` con Chromium, como los videos). Todo va en el cuadrado central, porque WhatsApp recorta la miniatura. Favicon desde el ícono del Figma de marca.
+- Medición con Vercel Analytics (`Base.astro`). Los eventos propios son de pago, así que se cuentan como visitas a rutas virtuales: `/clic/whatsapp/<escena>`, `/escena/<escena>` (la que queda un segundo en pantalla, una vez por visita), `/eleccion/<servicio>` (la situación elegida en Servicios) y `/formulario/enviado` o `/formulario/error`. Las escenas avisan con los eventos `ur:situation` y `ur:form`. En local no se envía nada.
+- El correo público se carga en `reach.email` (`src/data/home.ts`) recién cuando el dominio y su reenvío funcionan; vacío, no se muestra.
+- Contenido pendiente va entre corchetes, por ejemplo "[Qué cambió con CutLog, en una frase.]". Un proyecto sin grabaciones no se muestra: se marca `recorded` cuando las tiene.
 
 ## Calidad
 
