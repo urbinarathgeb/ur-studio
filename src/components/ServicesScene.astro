@@ -670,7 +670,8 @@ const schemaCss =
     }
     // Contacto la recuerda durante esta visita para preseleccionar su formulario.
     sessionStorage.setItem(situationKey, JSON.stringify({ id: opt.dataset['svcOpt']! }));
-    window.dispatchEvent(new CustomEvent('ur:situation'));
+    // El detalle es la opción elegida, para la medición (Base.astro).
+    window.dispatchEvent(new CustomEvent('ur:situation', { detail: opt.dataset['svcOpt']! }));
   };
   for (const o of opts)
     o.addEventListener('click', () => {

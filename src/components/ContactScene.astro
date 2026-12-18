@@ -225,8 +225,11 @@ import { closingSection, contactForm, isPreview, wordMessage, whatsappUrl } from
       if (!r.ok || !j.success) throw new Error();
       form.reset();
       status.textContent = contactForm.success;
+      // Para la medición (Base.astro): cuántos formularios llegan y cuántos fallan.
+      window.dispatchEvent(new CustomEvent('ur:form', { detail: 'enviado' }));
     } catch {
       status.textContent = contactForm.error;
+      window.dispatchEvent(new CustomEvent('ur:form', { detail: 'error' }));
     } finally {
       submit.disabled = false;
     }
