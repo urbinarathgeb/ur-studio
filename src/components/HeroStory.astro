@@ -494,6 +494,10 @@ const first = heroWords[start]!;
       running = false;
       grow(name, 0);
       grow(you, 0);
+      // Las líneas vuelven a heredar la visibilidad: si una se queda con "visible" propio, se ve
+      // aunque el hero esté oculto, encima de la escena que sigue.
+      lineName.style.visibility = '';
+      lineYou.style.visibility = '';
       open.style.visibility = '';
       markSvg.style.visibility = '';
       slot.style.opacity = '';
