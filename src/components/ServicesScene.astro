@@ -5,6 +5,9 @@
 import { services, serviceExtras, siteMessage, whatsappUrl } from '../data/home';
 
 const lower = (t: string) => t[0]!.toLowerCase() + t.slice(1);
+// La última palabra va aparte, para que el ">" de la opción abierta baje con ella si no cabe.
+const head = (t: string) => t.slice(0, t.lastIndexOf(' ') + 1);
+const tail = (t: string) => t.slice(t.lastIndexOf(' ') + 1);
 const message = (situation: string) => siteMessage(`${situation}.`, '¿Conversamos?');
 const timeText = (s: (typeof services)[number]) => `En ${s.time}, ${s.note}.`;
 
@@ -116,7 +119,10 @@ const schemaCss =
               data-fill={lower(s.situation)}
               style={`view-transition-name: svc-opt-${i}`}
             >
-              <span class="svc-sit tracking-[-0.02em]">{s.situation}</span>
+              <span class="svc-sit tracking-[-0.02em]">
+                {head(s.situation)}
+                <span class="svc-end">{tail(s.situation)}</span>
+              </span>
               <span class="svc-meta text-muted">
                 {s.name}, desde {s.fromPrice}
               </span>
@@ -339,7 +345,10 @@ const schemaCss =
 
   /* La elegida lleva el ">" del logo, en menta. Todas le guardan el lugar, así ninguna cambia de
      largo (ni baja de línea) al elegirla. */
-  .svc[data-state='answer'] .svc-sit::after {
+  .svc-end {
+    white-space: nowrap;
+  }
+  .svc[data-state='answer'] .svc-end::after {
     content: '';
     display: inline-block;
     width: calc(0.85em * var(--ur-chev-ratio));
@@ -349,7 +358,7 @@ const schemaCss =
     clip-path: var(--ur-chev);
     visibility: hidden;
   }
-  .svc[data-state='answer'] .svc-opt[aria-expanded='true'] .svc-sit::after {
+  .svc[data-state='answer'] .svc-opt[aria-expanded='true'] .svc-end::after {
     visibility: visible;
   }
   /* El precio corto de cada opción solo se usa en el celular, con una respuesta abierta. */
@@ -521,6 +530,11 @@ const schemaCss =
     .svc[data-state='answer'] .svc-opt[aria-expanded='true'] .svc-cost {
       color: var(--tx);
     }
+    /* Aquí el precio va a la derecha y nada se corre al abrir otra: el ">" de las cerradas no
+       guarda su lugar, que en un celular angosto bajaba una línea vacía. */
+    .svc[data-state='answer'] .svc-opt:not([aria-expanded='true']) .svc-end::after {
+      display: none;
+    }
     /* El panel se nombra bajo la lista; en la respuesta, solo si cabe (ver abajo), con el nombre. */
     .svc-name,
     .svc-addons,
@@ -550,6 +564,61 @@ const schemaCss =
     }
     .svc[data-state='answer'] .svc-opt {
       padding: 4px 0;
+    }
+  }
+  /* Celulares muy bajos (320 × 568): la escena sube un poco y todo se achica lo justo para que
+     quepa entera sobre la rueda, con la pregunta o con una respuesta abierta y sus condiciones. */
+  @media (max-width: 760px) and (max-height: 600px) {
+    #servicios.scene {
+      padding-top: 68px;
+      padding-bottom: 82px;
+    }
+    .svc-q {
+      font-size: 26px;
+    }
+    .svc-body {
+      margin-top: 12px;
+    }
+    .svc-opt {
+      padding: 8px 0;
+    }
+    .svc-sit {
+      font-size: 17px;
+      line-height: 1.2;
+    }
+    .svc-meta {
+      font-size: 14px;
+    }
+    .svc[data-state='answer'] .svc-q {
+      font-size: 21px;
+    }
+    .svc[data-state='answer'] .svc-body {
+      margin-top: 6px;
+    }
+    .svc[data-state='answer'] .svc-panel {
+      margin-bottom: 6px;
+      padding: 12px;
+    }
+    .svc[data-state='answer'] .svc-phrase {
+      font-size: 17px;
+    }
+    .svc[data-state='answer'] .svc-anchor {
+      padding-top: 8px;
+    }
+    .svc[data-state='answer'] .svc-extra {
+      margin-top: 4px;
+      font-size: 12px;
+    }
+    .svc[data-state='answer'] .svc-anchor .pill {
+      margin-top: 10px;
+    }
+    .svc[data-state='answer'] .svc-opt {
+      gap: 8px;
+      padding: 3px 0;
+    }
+    .svc[data-state='answer'] .svc-sit,
+    .svc[data-state='answer'] .svc-cost {
+      font-size: 13px;
     }
   }
 
