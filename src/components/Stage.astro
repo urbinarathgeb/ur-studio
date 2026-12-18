@@ -1,17 +1,16 @@
 ---
 // El escenario: la pantalla queda fija y el scroll elige la escena (src/scripts/stage.ts).
-// Los puntos de encaje marcan cada escena; los del guion del hero no encajan.
+// Los puntos de encaje marcan cada escena.
 interface Props {
   scenes: number;
-  beats: number;
 }
-const { scenes, beats } = Astro.props;
+const { scenes } = Astro.props;
 ---
 
-<main class="track" style={`--n:${scenes + beats}`}>
+<main class="track" style={`--n:${scenes}`}>
   <div class="snaps" aria-hidden="true">
-    {Array.from({ length: scenes + beats }, (_, j) => (
-      <span data-free={j > 0 && j < beats ? '' : undefined} />
+    {Array.from({ length: scenes }, () => (
+      <span />
     ))}
   </div>
   <div class="stage">
@@ -233,16 +232,5 @@ const { scenes, beats } = Astro.props;
 
   .staged .snaps span {
     scroll-snap-stop: always;
-  }
-  .staged .snaps span[data-free] {
-    scroll-snap-align: none;
-  }
-  /* Presentación ya vista: sus puntos de encaje salen. */
-  .staged .snaps span[hidden] {
-    display: none;
-  }
-  /* Dentro del guion del hero no hay encaje (lo apaga HeroStory mientras estás ahí). */
-  html.staged[data-free-scroll] {
-    scroll-snap-type: none;
   }
 </style>

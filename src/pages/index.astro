@@ -17,14 +17,12 @@ const scenes = [
   { id: 'proceso', label: 'Proceso' },
   { id: 'contacto', label: 'Contacto' },
 ];
-// Largo de la presentación del hero, en pantallas de scroll.
-const HERO_BEATS = 3;
 ---
 
 <Base>
   <SceneNav scenes={scenes} />
-  <Stage scenes={scenes.length} beats={HERO_BEATS}>
-    <HeroStory beats={HERO_BEATS} />
+  <Stage scenes={scenes.length}>
+    <HeroStory />
     <ServicesScene />
     <ProjectsScene />
     <ProcessScene />

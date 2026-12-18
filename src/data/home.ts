@@ -94,9 +94,11 @@ export const siteMessage = (...parts: string[]) =>
   ['Hola Javier, vengo de tu sitio.', ...parts.filter(Boolean)].join(' ');
 
 export const hero = {
-  /** Qué hago, para quién y cómo: fijo bajo la firma, no cambia con la palabra. */
+  /** Qué hago y para quién: fijo bajo la frase de la firma, en tinta (el segundo nivel). */
+  what: 'Sitios web para pymes y emprendedores de todo Chile.',
+  /** Cómo trabajo, en gris; la promesa de la cotización cierra la misma frase. */
   intro:
-    'Sitios web para pymes y emprendedores de todo Chile. Sin intermediarios: hablas directo con quien los diseña y los hace, por WhatsApp o videollamada.',
+    'Sin intermediarios: hablas directo con quien los diseña y los hace, por WhatsApp o videollamada.',
   promise: 'Te envío la cotización exacta en 24 horas.',
   whatsapp: 'Escríbeme por WhatsApp',
   /** Quien llega decidido escribe directo, sin pasar por las escenas. Neutro: sirve tenga o no
