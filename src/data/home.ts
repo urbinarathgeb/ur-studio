@@ -69,6 +69,8 @@ export const serviceExtras = {
   addOns:
     'Puedes sumarle un panel para hacer los cambios tú (+ $250.000) o algo especial, como reservas o un cotizador, que vemos juntos.',
   terms: 'Precio final con boleta. Incluye 30 días de ajustes.',
+  /** En el celular, bajo la lista: ahí se comparan los precios y el panel siempre se ve. */
+  panelNote: 'A cualquiera puedes sumarle un panel para hacer los cambios tú (+ $250.000).',
 };
 
 /** Las palabras de la firma en el hero, cada una con su frase en español pegada. */

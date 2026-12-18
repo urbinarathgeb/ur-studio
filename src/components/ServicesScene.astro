@@ -109,7 +109,7 @@ const schemaCss =
           <li class="svc-item">
             <button
               type="button"
-              class="svc-opt text-fg cursor-pointer items-start text-left font-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sig"
+              class="svc-opt text-fg cursor-pointer text-left font-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sig"
               aria-expanded="false"
               aria-controls={`svc-panel-${s.id}`}
               data-svc-opt={s.id}
@@ -120,10 +120,11 @@ const schemaCss =
               <span class="svc-meta text-muted">
                 {s.name}, desde {s.fromPrice}
               </span>
+              <span class="svc-cost">{s.fromPrice}</span>
             </button>
             <div class="svc-panel border-line @container border" id={`svc-panel-${s.id}`}>
               <div class="svc-top">
-                <p class="svc-name text-muted text-[15px] max-md:hidden">{s.name}</p>
+                <p class="svc-name text-muted text-[15px]">{s.name}</p>
                 <p class="svc-phrase mt-1 text-[clamp(22px,2.2vw,32px)] leading-[1.15] font-semibold tracking-[-0.02em] max-md:text-[20px] short:text-[clamp(22px,min(2.2vw,4svh),32px)]">
                   {s.phrase}
                 </p>
@@ -144,7 +145,7 @@ const schemaCss =
                   ))}
                 </p>
                 <p class="svc-extra text-muted mt-3.5 max-w-[48ch] text-sm leading-normal max-md:mt-2 max-md:text-[13px] short:mt-2">
-                  <span class="svc-addons max-md:hidden">{serviceExtras.addOns} </span>
+                  <span class="svc-addons">{serviceExtras.addOns} </span>
                   {serviceExtras.terms}
                 </p>
                 <a
@@ -160,6 +161,9 @@ const schemaCss =
           </li>
         ))}
       </ul>
+      <p class="svc-note text-muted mt-3 mb-0 text-sm leading-normal md:hidden">
+        {serviceExtras.panelNote}
+      </p>
       <div class="svc-schema relative hidden aspect-[4/5] min-[1100px]:block" aria-hidden="true">
         {Array.from({ length: 9 }, (_, i) => (
           <span class={`svc-blk svc-b${i} absolute`} style={`view-transition-name: svc-b${i}`} />
@@ -253,6 +257,7 @@ const schemaCss =
     display: flex;
     width: 100%;
     flex-direction: column;
+    align-items: flex-start;
     gap: 4px;
     padding: 16px 0;
     border: 0;
@@ -332,6 +337,26 @@ const schemaCss =
     }
   }
 
+  /* La elegida lleva el ">" del logo, en menta. Todas le guardan el lugar, así ninguna cambia de
+     largo (ni baja de línea) al elegirla. */
+  .svc[data-state='answer'] .svc-sit::after {
+    content: '';
+    display: inline-block;
+    width: calc(0.85em * var(--ur-chev-ratio));
+    height: 0.85em;
+    margin-left: 0.45em;
+    background: var(--select-strong);
+    clip-path: var(--ur-chev);
+    visibility: hidden;
+  }
+  .svc[data-state='answer'] .svc-opt[aria-expanded='true'] .svc-sit::after {
+    visibility: visible;
+  }
+  /* El precio corto de cada opción solo se usa en el celular, con una respuesta abierta. */
+  .svc-cost {
+    display: none;
+  }
+
   /* Desde tablet, con respuesta: opciones en una columna angosta, la respuesta al medio y el
      esquema a la derecha. */
   @media (min-width: 761px) {
@@ -386,16 +411,6 @@ const schemaCss =
     .svc[data-state='answer'] .svc-meta {
       font-size: 14px;
     }
-    /* La elegida lleva el ">" del logo, en menta. */
-    .svc[data-state='answer'] .svc-opt[aria-expanded='true'] .svc-sit::after {
-      content: '';
-      display: inline-block;
-      width: calc(0.85em * var(--ur-chev-ratio));
-      height: 0.85em;
-      margin-left: 0.45em;
-      background: var(--select-strong);
-      clip-path: var(--ur-chev);
-    }
     .svc[data-state='answer'] .svc-panel {
       grid-column: 2;
       grid-row: 1 / span 4;
@@ -434,8 +449,9 @@ const schemaCss =
     }
   }
 
-  /* Móvil, con respuesta: tu respuesta arriba, el detalle debajo y las otras situaciones como
-     enlaces chicos al final, para cambiar sin salirse de la pantalla. */
+  /* Móvil, con respuesta: tu respuesta arriba, el detalle debajo y las cuatro situaciones como
+     enlaces chicos al final, en el mismo orden de siempre y con su precio en columna: se cambia
+     con un toque, se comparan los precios y nada cambia de lugar. */
   @media (max-width: 760px) {
     .svc-q {
       font-size: clamp(32px, 9vw, 40px);
@@ -472,21 +488,59 @@ const schemaCss =
       margin-bottom: 8px;
       padding: 14px;
     }
-    .svc[data-state='answer'] .svc-opt[aria-expanded='true'] {
-      display: none;
-    }
     .svc[data-state='answer'] .svc-opt {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
       padding: 6px 0;
       border-bottom: 0;
     }
-    .svc[data-state='answer'] .svc-sit {
+    .svc[data-state='answer'] .svc-sit,
+    .svc[data-state='answer'] .svc-cost {
       font-size: 15px;
       font-weight: 500;
+    }
+    .svc[data-state='answer'] .svc-sit {
       text-decoration: underline;
       text-underline-offset: 3px;
     }
     .svc[data-state='answer'] .svc-meta {
       display: none;
+    }
+    .svc[data-state='answer'] .svc-cost {
+      display: inline;
+      color: var(--mu);
+      white-space: nowrap;
+    }
+    /* La abierta: en negrita, sin subrayado y con el ">". */
+    .svc[data-state='answer'] .svc-opt[aria-expanded='true'] .svc-sit {
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .svc[data-state='answer'] .svc-opt[aria-expanded='true'] .svc-cost {
+      color: var(--tx);
+    }
+    /* El panel se nombra bajo la lista; en la respuesta, solo si cabe (ver abajo), con el nombre. */
+    .svc-name,
+    .svc-addons,
+    .svc[data-state='answer'] .svc-note {
+      display: none;
+    }
+  }
+  /* Celulares angostos: un punto menos, así cada situación cabe en una línea junto a su precio. */
+  @media (max-width: 380px) {
+    .svc[data-state='answer'] .svc-sit,
+    .svc[data-state='answer'] .svc-cost {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 760px) and (min-height: 840px) {
+    .svc-name {
+      display: block;
+    }
+    .svc-addons {
+      display: inline;
     }
   }
   /* Celulares bajos: la frase del servicio y el precio bastan; las otras situaciones, más juntas. */
