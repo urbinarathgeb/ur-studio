@@ -93,12 +93,23 @@ function go(to: number, done?: () => void, wheelFrom = shown) {
 }
 
 function jump(i: number, wheelFrom?: number) {
+  // Safari de iPhone devuelve un scroll hecho por código a la última escena a la que llegaste
+  // con el dedo apenas algo cambia en la página (la transición), y el sitio rebota hacia allá.
+  // Sin encaje mientras dura la transición, no tiene a dónde volver; al llegar se activa de nuevo.
+  if (staged) root.style.scrollSnapType = 'none';
   scrollTo({ top: sceneTop(i) });
   history.replaceState(null, '', '#' + scenes[i]!.id);
   const focus = () => scenes[i]?.focus({ preventScroll: true });
   if (staged) {
     anim = 0;
-    go(i, focus, wheelFrom);
+    go(
+      i,
+      () => {
+        root.style.scrollSnapType = '';
+        focus();
+      },
+      wheelFrom,
+    );
   } else focus();
 }
 

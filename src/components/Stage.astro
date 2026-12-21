@@ -131,6 +131,10 @@ const { scenes } = Astro.props;
   .staged .track {
     position: relative;
     height: calc(var(--n) * 100svh);
+    /* Los encajes van cada 100svh, pero la pantalla crece cuando Safari de iPhone esconde su
+       barra. Con 100lvh al final, el último encaje siempre se alcanza; si no, el scroll se queda
+       corto, Safari lo devuelve a la escena anterior y la transición rebota. */
+    height: calc((var(--n) - 1) * 100svh + 100lvh);
   }
   .staged .snaps {
     display: block;
