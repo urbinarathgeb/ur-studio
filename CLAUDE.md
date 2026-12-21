@@ -14,6 +14,7 @@ Sitio de UR studio, estudio de diseño y desarrollo web en Santiago, Chile.
 ## Técnico
 
 - Astro 5 + Tailwind 4 (vía `@tailwindcss/vite`), desplegado en Vercel. Sin CMS: el contenido vive en el código.
+- Dominio: urstudio.cl, inscrito en NIC Chile con los DNS en Vercel (certificado automático). www.urstudio.cl redirige a él desde Vercel, y ur-studio-kappa.vercel.app, desde `vercel.json`.
 - **pnpm, nunca npm.** `pnpm dev` (localhost:4321), `pnpm dev:red` (accesible desde otros dispositivos de la red, para probar en el teléfono), `pnpm build`, `pnpm preview`. Los builds permitidos están en `pnpm-workspace.yaml`.
 - Componentes propios sobre el sistema de marca. Nada de librerías de componentes genéricas.
 - Estructura: `src/pages` (home e `/proyectos`), `src/layouts/Base.astro` (meta, SEO, modo prueba), `src/components` (una escena por componente, más `Stage`, `HeroStory`, `SceneNav`, `LogoUr` y `ReachLine`), `src/scripts/stage.ts` (escenario y rueda), `src/data` (contenido) y `src/styles/global.css` (tokens, base y utilidades propias).
