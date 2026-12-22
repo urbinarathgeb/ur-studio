@@ -14,7 +14,7 @@ Sitio de UR studio, estudio de diseño y desarrollo web en Santiago, Chile.
 ## Técnico
 
 - Astro 5 + Tailwind 4 (vía `@tailwindcss/vite`), desplegado en Vercel. Sin CMS: el contenido vive en el código.
-- Dominio: urstudio.cl, inscrito en NIC Chile con los DNS en Vercel (certificado automático). www.urstudio.cl redirige a él desde Vercel, y ur-studio-kappa.vercel.app, desde `vercel.json`.
+- Dominio: urstudio.cl, inscrito en NIC Chile con los DNS en Vercel (certificado automático). www.urstudio.cl y ur-studio-kappa.vercel.app redirigen a él desde el panel de Vercel (Domains).
 - **pnpm, nunca npm.** `pnpm dev` (localhost:4321), `pnpm dev:red` (accesible desde otros dispositivos de la red, para probar en el teléfono), `pnpm build`, `pnpm preview`. Los builds permitidos están en `pnpm-workspace.yaml`.
 - Componentes propios sobre el sistema de marca. Nada de librerías de componentes genéricas.
 - Estructura: `src/pages` (home e `/proyectos`), `src/layouts/Base.astro` (meta, SEO, modo prueba), `src/components` (una escena por componente, más `Stage`, `HeroStory`, `SceneNav`, `LogoUr` y `ReachLine`), `src/scripts/stage.ts` (escenario y rueda), `src/data` (contenido) y `src/styles/global.css` (tokens, base y utilidades propias).
@@ -27,7 +27,7 @@ Sitio de UR studio, estudio de diseño y desarrollo web en Santiago, Chile.
 - Variables de entorno públicas en `.env.example` (tipadas en `src/env.d.ts`): `PUBLIC_PREVIEW=true` marca la versión de prueba (el formulario avisa en vez de enviar y el sitio no se indexa); `PUBLIC_WEB3FORMS_KEY`, `PUBLIC_WHATSAPP_NUMBER` y `PUBLIC_SITE_URL` se cargan en Vercel.
 - Imagen para compartir e íconos, hechos con `node scripts/brand-images.mjs`, que toma los colores y el logo del código y Parkinsans de `node_modules` (necesita `playwright-core` con Chromium, como los videos). `public/og.png` (1200 × 630) es el logo "ur studio" sobre menta, entero dentro del cuadrado central, porque WhatsApp recorta la miniatura; el título y la descripción ya van debajo, así que la imagen no lleva texto. `favicon.svg`, `favicon-32.png` y `apple-touch-icon.png` son la "ur" sola sobre menta: "studio" no cabe en un cuadrado.
 - Medición con Vercel Analytics (`Base.astro`). Los eventos propios son de pago, así que se cuentan como visitas a rutas virtuales: `/clic/whatsapp/<escena>`, `/escena/<escena>` (la que queda un segundo en pantalla, una vez por visita), `/eleccion/<servicio>` (la situación elegida en Servicios) y `/formulario/enviado` o `/formulario/error`. Las escenas avisan con los eventos `ur:situation` y `ur:form`. En local no se envía nada.
-- El correo público se carga en `reach.email` (`src/data/home.ts`) recién cuando el dominio y su reenvío funcionan; vacío, no se muestra.
+- Correo público: hola@urstudio.cl, en `reach.email` (`src/data/home.ts`; vacío, no se muestra). Es solo un reenvío con ImprovMX (plan gratuito: recibe, no envía); sus registros MX y SPF están en el DNS de Vercel.
 - Contenido pendiente va entre corchetes, por ejemplo "[Qué cambió con CutLog, en una frase.]". Un proyecto sin grabaciones no se muestra: se marca `recorded` cuando las tiene.
 
 ## Calidad
