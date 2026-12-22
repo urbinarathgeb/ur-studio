@@ -260,9 +260,8 @@ export const processSection = {
 /** Dónde trabajo y mi correo, en una línea al final de Contacto y de /proyectos. */
 export const reach = {
   place: 'Trabajo desde Santiago, para todo Chile.',
-  /** Vacío hasta que el dominio y su reenvío funcionen; entonces, 'hola@urstudio.cl'. Sin correo,
-      la línea dice solo el lugar. */
-  email: '',
+  /** Reenvía a la casilla de Javier con ImprovMX. Vacío, la línea dice solo el lugar. */
+  email: 'hola@urstudio.cl',
   emailLead: 'Mi correo es',
 };
 

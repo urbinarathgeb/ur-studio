@@ -1,7 +1,7 @@
 ---
 // El lugar y el correo, en una línea: al final de Contacto y de /proyectos. Sin correo cargado
 // en src/data/home.ts (reach.email), dice solo el lugar. El correo va sin punto final, para que
-// no se copie con él.
+// no se copie con él, y su frase baja entera de línea si no cabe al lado.
 import { reach } from '../data/home';
 
 interface Props {
@@ -14,11 +14,11 @@ const mailto = `mailto:${reach.email}`;
 <p class:list={['reach m-0 text-sm leading-normal', cls]}>
   {reach.place}
   {reach.email && (
-    <>
+    <span class="inline-block">
       {reach.emailLead}{' '}
       <a class="underline underline-offset-[3px]" href={mailto}>
         {reach.email}
       </a>
-    </>
+    </span>
   )}
 </p>
