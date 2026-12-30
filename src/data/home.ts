@@ -67,10 +67,11 @@ export const services: Service[] = [
 /** Lo que se suma a cualquier servicio; va bajo el precio de cada respuesta. */
 export const serviceExtras = {
   addOns:
-    'Puedes sumarle un panel para hacer los cambios tú (+ $250.000) o algo especial, como reservas, un cotizador o pago en línea, que vemos juntos.',
+    'Puedes sumarle un panel para hacer los cambios tú (+\u00a0$250.000) o algo especial, como reservas, un cotizador o pago en línea, que vemos juntos.',
   terms: 'Precio final con boleta. Incluye 30 días de ajustes.',
-  /** En el celular, bajo la lista: ahí se comparan los precios y el panel siempre se ve. */
-  panelNote: 'A cualquiera puedes sumarle un panel para hacer los cambios tú (+ $250.000).',
+  /** En el celular, bajo la lista: los extras siempre se ven ahí. En 360 px caben dos líneas. */
+  panelNote:
+    'Puedes sumarle un panel para editarlo tú (+\u00a0$250.000), reservas o pago en línea.',
 };
 
 /** Las palabras de la firma en el hero, cada una con su frase en español pegada. */
