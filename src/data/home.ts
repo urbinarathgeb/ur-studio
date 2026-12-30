@@ -64,14 +64,15 @@ export const services: Service[] = [
   },
 ];
 
-/** Lo que se suma a cualquier servicio; va bajo el precio de cada respuesta. */
+/** Lo que vale para los cuatro servicios: una sola nota bajo la lista, fuera de las respuestas.
+ *  En el celular va la versión corta, y con una respuesta abierta quedan solo las condiciones. */
 export const serviceExtras = {
+  terms: 'Todos son precio final con boleta e incluyen 30 días de ajustes.',
   addOns:
-    'Puedes sumarle un panel para hacer los cambios tú (+\u00a0$250.000) o algo especial, como reservas, un cotizador o pago en línea, que vemos juntos.',
-  terms: 'Precio final con boleta. Incluye 30 días de ajustes.',
-  /** En el celular, bajo la lista: los extras siempre se ven ahí. En 360 px caben dos líneas. */
-  panelNote:
-    'Puedes sumarle un panel para editarlo tú (+\u00a0$250.000), reservas o pago en línea.',
+    'Puedes sumarles un panel para hacer los cambios tú (+\u00a0$250.000) o algo especial, como reservas, un cotizador o pago en línea.',
+  termsShort: 'Precio final con boleta y 30 días de ajustes.',
+  addOnsShort:
+    'Puedes sumar un panel para editarlo tú (+\u00a0$250.000), reservas o pago en línea.',
 };
 
 /** Las palabras de la firma en el hero, cada una con su frase en español pegada. */
