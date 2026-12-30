@@ -1,0 +1,679 @@
+---
+// Las preguntas para cotizar. Pública pero sin listar: Javier manda el link por WhatsApp, así que no
+// se enlaza desde el sitio, no va en el mapa y no se indexa.
+// Sin JavaScript se ven todas las preguntas y el formulario se envía igual.
+import Base from '../layouts/Base.astro';
+import LogoUr from '../components/LogoUr.astro';
+import { contactForm, isPreview } from '../data/home';
+import { intake as t, mail, options } from '../data/intake';
+
+const field =
+  'field w-full rounded-md border-[1.5px] border-line bg-transparent p-3 text-base text-fg';
+const legend = 'text-[21px] leading-tight font-semibold tracking-[-0.015em] p-0';
+const sub = 'mb-2 p-0 text-[15px] font-medium';
+const hint = 'text-[15px] leading-normal text-muted';
+const optional = 'text-[15px] font-normal tracking-normal text-muted';
+---
+
+<Base title={`${t.title}, UR studio`} description={t.lead} noindex>
+  <div class="intake">
+    <header class="intake-intro">
+      <a class="intake-logo" href="/" aria-label="UR studio, inicio">
+        <LogoUr />
+      </a>
+      <div class="relative">
+        <h1 class="title">{t.title}</h1>
+        <p class="mt-5 max-w-[34ch] text-lg leading-normal">{t.lead}</p>
+        <p class="mt-3 max-w-[40ch] text-[15px] leading-normal text-muted">{t.privacy}</p>
+      </div>
+    </header>
+
+    <main class="intake-main">
+      <form
+        class="grid max-w-[640px] gap-12"
+        action={contactForm.endpoint}
+        method="POST"
+        data-intake
+        data-preview={isPreview ? '' : undefined}
+      >
+        <input type="hidden" name="access_key" value={contactForm.accessKey} />
+        <input type="hidden" name="subject" value={t.subject} />
+        <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off" />
+
+        <p class="-mb-4 text-[15px] leading-normal">{t.required}</p>
+
+        <div class="grid gap-3">
+          <label class={legend} for="business">
+            {t.business.title}
+          </label>
+          <p class={hint} id="business-hint">
+            {t.business.hint}
+          </p>
+          <input
+            class={field}
+            id="business"
+            name={mail.business}
+            aria-describedby="business-hint"
+            required
+          />
+        </div>
+
+        <div class="grid gap-3">
+          <label class={legend} for="reasons">
+            {t.reasons.title}
+          </label>
+          <p class={hint} id="reasons-hint">
+            {t.reasons.hint}
+          </p>
+          <textarea
+            class={field}
+            id="reasons"
+            name={mail.reasons}
+            rows="3"
+            aria-describedby="reasons-hint"
+            required
+          ></textarea>
+          <div>
+            <label class="chip">
+              <input type="checkbox" id="starting" name={mail.starting} value="Sí" />
+              <span>{t.reasons.starting}</span>
+            </label>
+          </div>
+          <fieldset class="mt-3" data-when="several">
+            <legend class={sub}>{t.reasons.audience}</legend>
+            <div class="chips">
+              {options.audience.map((o) => (
+                <label class="chip">
+                  <input type="radio" name={mail.audience} value={o.label} data-required />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="grid gap-5">
+          <fieldset aria-describedby="goals-hint">
+            <legend class={legend}>{t.goals.title}</legend>
+            <p class={`${hint} mt-3 mb-3`} id="goals-hint">
+              {t.goals.hint}
+            </p>
+            <div class="chips">
+              {options.goals.map((o) => (
+                <label class="chip">
+                  <input type="checkbox" name={mail.goals} value={o.label} data-goal={o.id} />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label class="grid gap-1.5" data-when="other">
+            <span class={hint}>{t.goals.other}</span>
+            <input class={field} name={mail.goalOther} data-required />
+          </label>
+          <fieldset data-when="ranked">
+            <legend class={sub}>{t.goals.main}</legend>
+            <div class="chips">
+              {options.goals.map((o) => (
+                <label class="chip" data-main={o.id}>
+                  <input type="radio" name={mail.main} value={o.label} data-required />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset data-when="contact">
+            <legend class={sub}>{t.goals.channels}</legend>
+            <div class="chips">
+              {options.channels.map((o) => (
+                <label class="chip">
+                  <input type="checkbox" name={mail.channels} value={o.label} data-channel />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <section class="grid gap-5" aria-labelledby="sell" data-when="buy">
+          <h2 class={legend} id="sell">
+            {t.sell.title}
+          </h2>
+          <noscript>
+            <p class={hint}>{t.sell.noScript}</p>
+          </noscript>
+          <fieldset>
+            <legend class={sub}>{t.sell.offer}</legend>
+            <div class="chips">
+              {options.offer.map((o) => (
+                <label class="chip">
+                  <input
+                    type="radio"
+                    name={mail.offer}
+                    value={o.label}
+                    data-offer={o.id}
+                    data-required
+                  />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class={sub}>{t.sell.products}</legend>
+            <div class="chips">
+              {options.products.map((o) => (
+                <label class="chip">
+                  <input
+                    type="radio"
+                    name={mail.products}
+                    value={o.label}
+                    data-products={o.id}
+                    data-required
+                  />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset data-when="basket">
+            <legend class={sub}>{t.sell.basket}</legend>
+            <div class="chips">
+              {options.basket.map((o) => (
+                <label class="chip">
+                  <input type="radio" name={mail.basket} value={o.label} data-required />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset data-when="listed">
+            <legend class={sub}>{t.sell.listed}</legend>
+            <div class="chips">
+              {options.listed.map((o) => (
+                <label class="chip">
+                  <input type="radio" name={mail.listed} value={o.label} data-required />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset data-when="running">
+            <legend class={sub}>{t.sell.sales}</legend>
+            <div class="chips">
+              {options.sales.map((o) => (
+                <label class="chip">
+                  <input type="checkbox" name={mail.sales} value={o.label} data-sale={o.id} />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset data-when="remote">
+            <legend class={sub}>
+              {t.sell.orders} <span class={optional}>({t.optional})</span>
+            </legend>
+            <div class="chips">
+              {options.orders.map((o) => (
+                <label class="chip">
+                  <input type="radio" name={mail.orders} value={o.label} />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class={sub}>
+              {t.sell.needs} <span class={optional}>({t.optional})</span>
+            </legend>
+            <div class="chips">
+              {options.needs.map((o) => (
+                <label class="chip">
+                  <input type="checkbox" name={mail.needs} value={o.label} />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </section>
+
+        <section class="grid gap-5" aria-labelledby="last">
+          <h2 class={legend} id="last">
+            <span data-when="running">{t.last.title}</span>
+            <span data-when="starting" hidden>
+              {t.last.titleStarting}
+            </span>
+          </h2>
+          <noscript>
+            <p class={hint}>{t.last.noScript}</p>
+          </noscript>
+          <fieldset data-when="running">
+            <legend class={sub}>
+              {t.last.found} <span class={optional}>({t.optional})</span>
+            </legend>
+            <div class="chips">
+              {options.found.map((o) => (
+                <label class="chip">
+                  <input type="checkbox" name={mail.found} value={o.label} />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class={sub}>
+              <span data-when="running">{t.last.asked}</span>
+              <span data-when="starting" hidden>
+                {t.last.askedStarting}
+              </span>
+            </legend>
+            <div class="chips">
+              {options.asked.map((o) => (
+                <label class="chip">
+                  <input type="checkbox" name={mail.asked} value={o.label} data-asked={o.id} />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label class="grid gap-1.5" data-when="fit">
+            <span class={hint}>
+              {t.last.notDo} ({t.optional})
+            </span>
+            <input class={field} name={mail.notDo} />
+          </label>
+          <fieldset data-when="items">
+            <legend class={sub}>{t.last.types}</legend>
+            <div class="chips">
+              {options.types.map((o) => (
+                <label class="chip">
+                  <input type="radio" name={mail.types} value={o.label} data-required />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset data-when="items">
+            <legend class={sub}>{t.last.priced}</legend>
+            <div class="chips">
+              {options.priced.map((o) => (
+                <label class="chip">
+                  <input type="radio" name={mail.priced} value={o.label} data-required />
+                  <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label class="grid gap-1.5">
+            <span class={hint}>
+              {t.last.askedOther} ({t.optional})
+            </span>
+            <input class={field} name={mail.askedOther} data-asked-other />
+          </label>
+        </section>
+
+        <fieldset>
+          <legend class={`${legend} mb-3`}>{t.web.title}</legend>
+          <div class="chips">
+            {options.web.map((o) => (
+              <label class="chip">
+                <input type="radio" name={mail.web} value={o.label} required />
+                <span>{o.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset data-when="running">
+          <legend class={`${legend} mb-3`}>{t.changed.title}</legend>
+          <div class="chips">
+            {options.changed.map((o) => (
+              <label class="chip">
+                <input type="radio" name={mail.changed} value={o.label} data-required />
+                <span>{o.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset aria-describedby="ready-hint">
+          <legend class={`${legend} mb-3`}>
+            {t.ready.title} <span class={optional}>({t.optional})</span>
+          </legend>
+          <div class="chips">
+            {options.ready.map((o) => (
+              <label class="chip">
+                <input type="checkbox" name={mail.ready} value={o.label} data-ready={o.id} />
+                <span>{o.label}</span>
+              </label>
+            ))}
+          </div>
+          <p class={`${hint} mt-3`} id="ready-hint">
+            {t.ready.hint}
+          </p>
+        </fieldset>
+
+        <fieldset aria-describedby="budget-hint">
+          <legend class={legend}>
+            {t.budget.title} <span class={optional}>({t.optional})</span>
+          </legend>
+          <p class={`${hint} mt-3 mb-3`} id="budget-hint">
+            {t.budget.hint}
+          </p>
+          <div class="chips">
+            {options.budget.map((o) => (
+              <label class="chip">
+                <input type="radio" name={mail.budget} value={o.label} />
+                <span>{o.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <section class="grid gap-4" aria-labelledby="reply">
+          <h2 class={legend} id="reply">
+            {t.reply.title}
+          </h2>
+          <label class="grid gap-1.5">
+            <span class={hint}>{t.reply.name}</span>
+            <input class={field} name={mail.name} autocomplete="name" required />
+          </label>
+          <label class="grid gap-1.5">
+            <span class={hint}>{t.reply.contact}</span>
+            <input class={field} name={mail.contact} autocomplete="tel" required />
+          </label>
+          <label class="grid gap-1.5">
+            <span class={hint}>
+              {t.reply.link} ({t.optional})
+            </span>
+            <input class={field} name={mail.link} autocapitalize="none" spellcheck="false" />
+          </label>
+          <label class="grid gap-1.5">
+            <span class={hint}>
+              {t.reply.notes} ({t.optional})
+            </span>
+            <textarea class={field} name={mail.notes} rows="3"></textarea>
+          </label>
+        </section>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button class="pill pill-solid h-12! px-5!" type="submit" data-submit>
+            {t.submit} <span class="tri"></span>
+          </button>
+          <a class="pill h-12! px-5!" href="https://wa.me/" data-wa hidden>
+            {t.whatsapp}
+          </a>
+          <p class="basis-full text-[15px] leading-normal" role="status" data-status></p>
+        </div>
+      </form>
+
+      <section class="max-w-[640px]" tabindex="-1" data-done hidden>
+        <h2 class="text-[clamp(30px,5vw,44px)] leading-tight font-semibold tracking-[-0.03em]">
+          {t.success.title}
+        </h2>
+        <p class="mt-4 max-w-[46ch] text-lg leading-normal">{t.success.text}</p>
+      </section>
+    </main>
+  </div>
+</Base>
+
+<script>
+  import { contactForm, whatsappUrl } from '../data/home';
+  import { intake, mail } from '../data/intake';
+
+  const form = document.querySelector<HTMLFormElement>('[data-intake]')!;
+  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const wa = form.querySelector<HTMLAnchorElement>('[data-wa]')!;
+  const done = document.querySelector<HTMLElement>('[data-done]')!;
+  const reasons = form.querySelector<HTMLTextAreaElement>('#reasons')!;
+  const starting = form.querySelector<HTMLInputElement>('#starting')!;
+
+  // Cada pregunta aparece solo si le toca a quien responde. Lo oculto se desactiva para que no viaje.
+  const checks = (selector: string) => [...form.querySelectorAll<HTMLInputElement>(selector)];
+  const goals = checks('[data-goal]');
+  const asked = checks('[data-asked]');
+  const channels = checks('[data-channel]');
+  const offers = checks('[data-offer]');
+  const products = checks('[data-products]');
+  const sales = checks('[data-sale]');
+  const askedOther = form.querySelector<HTMLInputElement>('[data-asked-other]')!;
+  // Un grupo de casillas no se puede exigir con «required»: el aviso va en la primera.
+  const needOne = (group: HTMLInputElement[], message: string, done = false) => {
+    group[0]?.setCustomValidity(done || group.some((input) => input.checked) ? '' : message);
+  };
+  const update = () => {
+    const chosen = goals.filter((input) => input.checked).map((input) => input.dataset['goal']);
+    const asks = asked.filter((input) => input.checked).map((input) => input.dataset['asked']);
+    const offer = offers.find((input) => input.checked)?.dataset['offer'];
+    const amount = products.find((input) => input.checked)?.dataset['products'];
+    const sold = sales.filter((input) => input.checked).map((input) => input.dataset['sale']);
+    const shown: Record<string, boolean> = {
+      several: reasons.value.split('\n').filter((line) => line.trim()).length > 1,
+      other: chosen.includes('other'),
+      ranked: chosen.length > 1,
+      contact: chosen.includes('contact'),
+      buy: chosen.includes('buy'),
+      running: !starting.checked,
+      // Un producto o varios por compra solo cambia algo cuando el precio es fijo.
+      basket: !starting.checked && offer === 'fixed',
+      // Con pocos productos los carga el estudio: la planilla solo importa cuando son muchos.
+      listed: offer === 'fixed' && (amount === 'many' || amount === 'huge'),
+      remote: !starting.checked && (sold.includes('remote') || sold.includes('web')),
+      starting: starting.checked,
+      fit: asks.includes('fit'),
+      // Si vende, ya dijo cuántos productos tiene.
+      items: asks.includes('items') && !chosen.includes('buy'),
+    };
+    const blocks = [...form.querySelectorAll<HTMLElement>('[data-when]')];
+    for (const block of blocks) block.hidden = !shown[block.dataset['when'] ?? ''];
+    // «La más importante» se elige solo entre lo marcado.
+    for (const chip of form.querySelectorAll<HTMLElement>('[data-main]')) {
+      chip.hidden = !chosen.includes(chip.dataset['main']);
+      if (chip.hidden) chip.querySelector('input')!.checked = false;
+    }
+    for (const block of blocks) {
+      for (const input of block.querySelectorAll('input')) {
+        input.disabled = input.closest('[hidden]') !== null;
+      }
+    }
+    for (const input of goals) input.disabled = !input.checked && chosen.length >= intake.goals.max;
+    needOne(goals, intake.goals.missing);
+    needOne(channels, intake.goals.missing);
+    needOne(sales, intake.goals.missing);
+    needOne(asked, intake.last.missing, askedOther.value.trim() !== '');
+  };
+  form.addEventListener('input', (event) => {
+    // «Nada todavía» y «Todavía no vendo» no conviven con lo demás de su grupo.
+    const input = event.target as HTMLInputElement;
+    for (const key of ['ready', 'sale']) {
+      if (!input.dataset[key] || !input.checked) continue;
+      const none = input.dataset[key] === 'none';
+      for (const other of checks(`[data-${key}]`)) {
+        if (other !== input && (none || other.dataset[key] === 'none')) other.checked = false;
+      }
+    }
+    update();
+  });
+  // Estas se exigen solo si aparecen; sin JavaScript se ven siempre y no pueden bloquear el envío.
+  for (const input of form.querySelectorAll<HTMLInputElement>('[data-required]')) {
+    input.required = true;
+  }
+  // Al volver atrás, el navegador repone las respuestas sin avisar.
+  window.addEventListener('pageshow', update);
+  update();
+
+  // Una línea por respuesta, con lo marcado junto; así la lee el cotizador, por correo o WhatsApp.
+  const answers = () => {
+    const data = new FormData(form);
+    return Object.values(mail)
+      .map((label) => {
+        const values = data.getAll(label).map((value) => String(value).trim());
+        return [label, values.filter(Boolean).join(', ')] as const;
+      })
+      .filter(([, value]) => value);
+  };
+  const offerWhatsapp = (message: string) => {
+    status.textContent = message;
+    const text = answers().map(([label, value]) => `${label}: ${value}`);
+    wa.href = whatsappUrl([intake.whatsappLead, '', ...text].join('\n'));
+    wa.hidden = false;
+  };
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (form.hasAttribute('data-preview') || !contactForm.accessKey) {
+      offerWhatsapp(intake.preview);
+      return;
+    }
+    submit.disabled = true;
+    status.textContent = intake.sending;
+    try {
+      const body = new FormData();
+      const name = new FormData(form).get(mail.name);
+      body.set('access_key', contactForm.accessKey);
+      body.set('subject', `${intake.subject}: ${String(name).trim()}`);
+      if (form.querySelector<HTMLInputElement>('[name="botcheck"]')?.checked) {
+        body.set('botcheck', 'on');
+      }
+      for (const [label, value] of answers()) body.set(label, value);
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body,
+      });
+      const result = (await response.json()) as { success?: boolean };
+      if (!response.ok || !result.success) throw new Error();
+      form.hidden = true;
+      done.hidden = false;
+      done.focus();
+      window.dispatchEvent(new CustomEvent('ur:form', { detail: 'cuentame-enviado' }));
+    } catch {
+      offerWhatsapp(intake.error);
+      window.dispatchEvent(new CustomEvent('ur:form', { detail: 'cuentame-error' }));
+    } finally {
+      submit.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  .intake [hidden] {
+    display: none !important;
+  }
+  .intake {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  /* La presentación es la escena oscura, como Contacto: aquí se conversa. */
+  .intake-intro {
+    --bg: var(--ink);
+    --tx: var(--paper);
+    --mu: var(--surface-strong);
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    height: 100vh;
+    padding: 28px var(--pad) 48px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--tx);
+  }
+  /* El ">" del logo, enorme y tono sobre tono, como en las escenas. */
+  .intake-intro::before {
+    content: '';
+    position: absolute;
+    top: -12%;
+    right: -6%;
+    height: 124%;
+    aspect-ratio: var(--ur-chev-ratio);
+    background: color-mix(in srgb, var(--ink-soft) 28%, var(--ink));
+    clip-path: var(--ur-chev);
+  }
+  .intake-logo {
+    position: relative;
+    align-self: start;
+    font-size: 22px;
+    text-decoration: none;
+  }
+  .intake-main {
+    padding: clamp(40px, 7vw, 88px) var(--pad) 96px;
+  }
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .field {
+    line-height: 1.45;
+  }
+  textarea.field {
+    resize: vertical;
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    position: relative;
+    display: inline-flex;
+  }
+  .chip input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .chip span {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 9px 17px;
+    border: 1.5px solid var(--line);
+    border-radius: 23px;
+    line-height: 1.25;
+  }
+  .chip:hover span {
+    border-color: var(--tx);
+  }
+  .chip input:checked + span {
+    border-color: var(--tx);
+    background: var(--tx);
+    color: var(--bg);
+  }
+  /* Ya eligió el máximo: el resto queda en pausa hasta que desmarque una. */
+  .chip input:disabled {
+    cursor: default;
+  }
+  .chip input:disabled + span {
+    border-color: var(--line);
+    border-style: dashed;
+    color: var(--mu);
+  }
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  @media (max-width: 900px) {
+    .intake {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .intake-intro {
+      position: relative;
+      height: auto;
+      padding-block: 22px 36px;
+    }
+  }
+</style>

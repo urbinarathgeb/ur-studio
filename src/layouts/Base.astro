@@ -5,11 +5,14 @@ import { isPreview } from '../data/home';
 interface Props {
   title?: string;
   description?: string;
+  /** Página que se comparte por link, pero que los buscadores no muestran (/cuentame). */
+  noindex?: boolean;
 }
 
 const {
   title = 'UR studio, sitios web para pymes y emprendedores en Chile',
   description = 'Landing, sitio, rediseño o tienda para tu negocio, desde $350.000. Hablas directo con quien lo diseña y lo hace, por WhatsApp o videollamada. Todo Chile.',
+  noindex = false,
 } = Astro.props;
 
 const ogImage = new URL('/og.png', Astro.site);
@@ -23,7 +26,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {isPreview && <meta name="robots" content="noindex, nofollow" />}
+    {(isPreview || noindex) && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
