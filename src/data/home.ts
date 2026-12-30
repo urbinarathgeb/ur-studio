@@ -22,7 +22,7 @@ export const services: Service[] = [
     name: 'Landing',
     phrase: 'Una página que te presenta y te trae mensajes.',
     summary:
-      'Una página con un solo objetivo: que te escriban. Cuenta qué haces, por qué elegirte y termina en un botón para hablarte. Los textos los escribo yo.',
+      'Una página con un solo objetivo: que te escriban, agenden o te compren. Cuenta qué haces y por qué elegirte. Los textos los escribo yo.',
     note: 'textos incluidos',
     fromPrice: '$350.000',
     time: '1 a 2 semanas',
@@ -57,7 +57,7 @@ export const services: Service[] = [
     name: 'Sitio con tienda',
     phrase: 'Tu catálogo, a un mensaje de venderse.',
     summary:
-      'Tus productos con pedido por WhatsApp o pago con Mercado Pago o Flow, sin pelearte con plataformas caras.',
+      'Hasta 30 productos con su precio. La gente arma su pedido, te llega en un solo mensaje y cobras cuando lo confirmas.',
     note: 'sin mensualidad de plataforma',
     fromPrice: '$1.000.000',
     time: '4 a 6 semanas',
@@ -67,7 +67,7 @@ export const services: Service[] = [
 /** Lo que se suma a cualquier servicio; va bajo el precio de cada respuesta. */
 export const serviceExtras = {
   addOns:
-    'Puedes sumarle un panel para hacer los cambios tú (+ $250.000) o algo especial, como reservas o un cotizador, que vemos juntos.',
+    'Puedes sumarle un panel para hacer los cambios tú (+ $250.000) o algo especial, como reservas, un cotizador o pago en línea, que vemos juntos.',
   terms: 'Precio final con boleta. Incluye 30 días de ajustes.',
   /** En el celular, bajo la lista: ahí se comparan los precios y el panel siempre se ve. */
   panelNote: 'A cualquiera puedes sumarle un panel para hacer los cambios tú (+ $250.000).',
